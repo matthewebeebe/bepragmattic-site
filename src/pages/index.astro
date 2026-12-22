@@ -60,18 +60,19 @@ const studies = (await getCollection('case-studies', (e) => !e.data.draft))
   .hero {
     min-height: calc(100svh - var(--header-h, 96px));
     display: flex; flex-direction: column; justify-content: center;
-    padding-block: clamp(24px, 5vh, 64px) 0;
+    padding-block: clamp(8px, 4svh, 64px) 0;
   }
   .hero-body { flex: 1; display: flex; flex-direction: column; justify-content: center; }
-  .hero h1 { font-size: clamp(40px, 5.4vw, 96px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.06; }
+  /* Sizes follow the window's width AND height, so the whole intro fits on shorter screens */
+  .hero h1 { font-size: clamp(34px, min(5.4vw, 8.2svh), 96px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.06; }
   .hero h1 span { display: block; }
-  .sub { font-size: clamp(18px, 1.6vw, 22px); color: var(--muted); margin: clamp(20px, 3vw, 32px) 0 0; }
-  .pillars { list-style: none; padding: 0; margin: clamp(40px, 6vh, 64px) 0 0; display: grid; gap: 32px clamp(32px, 3.5vw, 48px); }
+  .sub { font-size: clamp(17px, min(1.6vw, 2.6svh), 22px); color: var(--muted); margin: clamp(14px, 3svh, 32px) 0 0; }
+  .pillars { list-style: none; padding: 0; margin: clamp(24px, 6svh, 64px) 0 0; display: grid; gap: 32px clamp(32px, 3.5vw, 48px); }
   @media (min-width: 900px) { .pillars { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  .pillars li { border-top: 1px solid var(--ink); padding-top: 22px; }
-  .pillars h2 { font-size: clamp(15px, 1.25vw, 19px); font-weight: 600; text-transform: uppercase; letter-spacing: 0.16em; line-height: 1.3; margin-bottom: 12px; }
-  .pillars p { color: var(--muted); font-size: clamp(16px, 1.25vw, 18px); line-height: 1.6; max-width: 34ch; margin: 0; }
-  .cue { align-self: center; display: grid; place-items: center; width: 48px; height: 48px; margin: 24px 0 16px; color: var(--muted); transition: opacity 0.3s; }
+  .pillars li { border-top: 1px solid var(--ink); padding-top: clamp(14px, 2.6svh, 22px); }
+  .pillars h2 { font-size: clamp(14px, min(1.25vw, 2.1svh), 19px); font-weight: 600; text-transform: uppercase; letter-spacing: 0.16em; line-height: 1.3; margin-bottom: 12px; }
+  .pillars p { color: var(--muted); font-size: clamp(15px, min(1.25vw, 2.2svh), 18px); line-height: 1.55; max-width: 34ch; margin: 0; }
+  .cue { align-self: center; display: grid; place-items: center; width: 48px; height: 48px; margin: clamp(8px, 2svh, 24px) 0 clamp(4px, 1.5svh, 16px); flex: none; color: var(--muted); transition: opacity 0.3s; }
   .cue svg { animation: bob 2s ease-in-out infinite; }
   .cue.gone { opacity: 0; pointer-events: none; }
   @keyframes bob { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(5px); } }

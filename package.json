@@ -15,5 +15,8 @@
     "@astrojs/mdx": "^8.2.1",
     "astro": "^7.5.3"
   },
-  "type": "module"
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  }
 }

@@ -4,6 +4,7 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { href, contact } from '../lib/site';
 import { hero } from '../data/home';
+import Demo from '../components/blocks/Demo.astro';
 
 const studies = (await getCollection('case-studies', (e) => !e.data.draft))
   .sort((a, b) => a.data.order - b.data.order);
@@ -27,21 +28,25 @@ const studies = (await getCollection('case-studies', (e) => !e.data.draft))
     </a>
   </section>
 
-  <section class="band dark" id="case-studies">
+  <section class="band light" id="case-studies">
     <div class="inner">
-      <h2>Case Studies</h2>
-      <ul class="cards">
-        {studies.map(({ id, data }) => (
-          <li>
-            <a href={href(id)}>
-              <h3>{data.title}</h3>
-              <p class="tagline">{data.tagline}</p>
-              <p class="meta">{data.year} | {data.role} | {data.engagement}</p>
-              <p class="summary">{data.summary}</p>
-              <span class="more">Read more →</span>
-            </a>
-          </li>
-        ))}
+      <h2 class="section-title">Case Studies</h2>
+      <ul class="studies">
+        {studies.map(({ id, data }) => {
+          const t = data.teaser ?? { demo: data.hero.demo, ratio: data.hero.ratio };
+          return (
+            <li class="study">
+              <div class="teaser"><Demo src={t.demo} ratio={t.ratio} maxWidth="100%" title={`${data.title} demo`} /></div>
+              <div class="copy">
+                <h3><a href={href(id)}>{data.title}</a></h3>
+                <p class="tagline">{data.tagline}</p>
+                <p class="meta">{data.year} | {data.role} | {data.engagement}</p>
+                <p class="summary">{data.summary}</p>
+                <a class="more" href={href(id)}>Read more</a>
+              </div>
+            </li>
+          );
+        })}
       </ul>
     </div>
   </section>
@@ -76,17 +81,20 @@ const studies = (await getCollection('case-studies', (e) => !e.data.draft))
   .cue svg { animation: bob 2s ease-in-out infinite; }
   .cue.gone { opacity: 0; pointer-events: none; }
   @keyframes bob { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(5px); } }
-  .cards { list-style: none; padding: 0; margin: 0; display: grid; gap: 1px; background: color-mix(in srgb, var(--on-dark) 25%, transparent); }
-  @media (min-width: 760px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .cards li { background: var(--dark); }
-  .cards a { display: block; height: 100%; padding: 32px 32px 32px 0; text-decoration: none; }
-  @media (min-width: 760px) { .cards li:nth-child(even) a { padding-left: 32px; } }
-  .cards h3 { font-size: clamp(28px, 3vw, 38px); font-weight: 400; letter-spacing: -0.015em; }
-  .cards .tagline { font-style: italic; font-size: 19px; margin-top: 8px; }
-  .meta { font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; opacity: 0.75; margin-top: 18px; }
-  .summary { opacity: 0.9; }
-  .more { display: inline-block; margin-top: 8px; text-decoration: underline; text-underline-offset: 4px; }
-  .cards a:hover h3 { text-decoration: underline; text-underline-offset: 6px; }
+  /* Case study rows: live demo on one side, story on the other, alternating */
+  .section-title { font-size: clamp(44px, 5.4vw, 88px); font-weight: 400; letter-spacing: -0.03em; margin-bottom: clamp(40px, 6vw, 96px); }
+  .studies { list-style: none; padding: 0; margin: 0; display: grid; gap: clamp(72px, 9vw, 140px); }
+  .study { display: grid; gap: 32px; align-items: center; }
+  @media (min-width: 900px) {
+    .study { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: clamp(40px, 4vw, 64px); }
+    .study:nth-child(even) .teaser { order: 2; }
+  }
+  .study h3 { font-size: clamp(40px, 4.4vw, 68px); font-weight: 400; letter-spacing: -0.025em; line-height: 1.05; }
+  .study h3 a { text-decoration: none; }
+  .study .tagline { font-style: italic; font-size: clamp(19px, 1.7vw, 24px); line-height: 1.35; margin: 0.8em 0 0.6em; }
+  .study .meta { font-weight: 600; font-size: clamp(17px, 1.5vw, 21px); margin-bottom: 0.7em; }
+  .study .summary { font-size: clamp(17px, 1.45vw, 20px); line-height: 1.55; }
+  .study .more { display: inline-block; margin-top: 4px; font-size: clamp(17px, 1.5vw, 21px); text-underline-offset: 5px; text-decoration-thickness: 1px; }
   .note { opacity: 0.7; margin: 12px 0 28px; }
   #services h2 { font-size: clamp(26px, 3vw, 36px); }
 </style>

@@ -23,6 +23,11 @@ const caseStudies = defineCollection({
       ratio: z.string().default('16 / 10'), // width / height of the demo frame
       maxWidth: z.string().default('830px'),
     }),
+    // The live demo on the homepage card (leave out to use the hero demo)
+    teaser: z.object({
+      demo: z.string(),
+      ratio: z.string().default('4 / 3'),
+    }).optional(),
     draft: z.boolean().default(false),
   }),
 });

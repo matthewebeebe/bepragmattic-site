@@ -1,0 +1,60 @@
+---
+// The frame around every page: header, footer, fonts and shared styles.
+import '../styles/global.css';
+import { href, contact } from '../lib/site';
+
+interface Props { title: string; description?: string }
+const { title, description = 'Matthew Beebe — product designer, educator and writer.' } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="claude:search" content="A prototype rebuild of Matthew Beebe’s design portfolio site in code, with a homepage and two case studies. Readers scroll through warm gray and charcoal bands of project story, images and embedded interactive demos. A personal portfolio website." />
+  <meta name="description" content={description} />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..600;1,14..32,400&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner bar">
+      <a class="name" href={href('')}>Matthew Beebe</a>
+      <nav>
+        <a href={href('') + '#case-studies'}>Case Studies</a>
+        <a href={href('') + '#services'}>Services</a>
+        <a href={href('') + '#contact'}>Contact</a>
+        <a href={contact.writing}>Writing ↗</a>
+        <a class="button solid" href={contact.booking}>Get in touch</a>
+      </nav>
+    </div>
+  </header>
+
+  <main><slot /></main>
+
+  <footer class="band charcoal site-footer" id="contact">
+    <div class="inner">
+      <h2>Pragmattic Design Consulting</h2>
+      <p>221 Myrtle Street<br />Redwood City, CA 94062</p>
+      <p><a href={`mailto:${contact.email}`}>{contact.email}</a> · <a href={contact.linkedin}>LinkedIn</a></p>
+    </div>
+  </footer>
+</body>
+</html>
+
+<style>
+  .site-header { padding-block: 24px; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; }
+  .name { text-decoration: none; font-size: 18px; }
+  nav { display: flex; align-items: center; gap: 8px 28px; flex-wrap: wrap; font-size: 17px; }
+  nav a:not(.button) { text-decoration: none; }
+  nav a:not(.button):hover { text-decoration: underline; text-underline-offset: 4px; }
+  @media (max-width: 760px) {
+    nav { font-size: 15px; gap: 6px 18px; }
+    nav .button { padding: 8px 18px; }
+  }
+  .site-footer h2 { font-size: 22px; margin-bottom: 0.8em; }
+  .site-footer p { opacity: 0.85; }
+</style>

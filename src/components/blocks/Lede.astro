@@ -1,0 +1,17 @@
+---
+// The big opening paragraph on a dark band. Add demo="…" for an "Open the demo" button under it.
+import DemoButton from './DemoButton.astro';
+interface Props { demo?: string }
+const { demo } = Astro.props;
+---
+<section class="band dark">
+  <div class="inner narrow lede">
+    <slot />
+    {demo && <div class="after"><DemoButton href={demo} /></div>}
+  </div>
+</section>
+
+<style>
+  .lede :global(p) { font-size: clamp(20px, 2.1vw, 25px); line-height: 1.45; letter-spacing: -0.005em; }
+  .after { margin-top: 32px; text-align: center; }
+</style>

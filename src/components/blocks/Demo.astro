@@ -1,0 +1,29 @@
+---
+// An embedded, interactive demo from the demos repo.
+//   src:      the demo's URL
+//   ratio:    width / height of the frame, e.g. "16 / 10" or "9 / 20"
+//   maxWidth: how wide it can get
+import { preview } from '../../lib/site';
+interface Props { src: string; ratio?: string; maxWidth?: string; title?: string }
+const { src, ratio = '16 / 10', maxWidth = '830px', title = 'Interactive demo' } = Astro.props;
+---
+<div class="demo" style={`--ratio:${ratio};--max:${maxWidth}`}>
+  {preview ? (
+    <a class="stand-in" href={src} target="_blank" rel="noopener">
+      <span>The live demo plays here on the real site.</span>
+      <span class="open">Open it in a new tab ↗</span>
+    </a>
+  ) : (
+    <iframe src={src} title={title} loading="lazy" allow="autoplay"></iframe>
+  )}
+</div>
+
+<style>
+  .demo { width: 100%; max-width: var(--max); margin-inline: auto; aspect-ratio: var(--ratio); }
+  iframe { width: 100%; height: 100%; border: 0; background: transparent; }
+  .stand-in {
+    height: 100%; display: grid; place-content: center; gap: 6px; text-align: center; padding: 24px;
+    border: 1.5px dashed currentColor; border-radius: 18px; text-decoration: none; opacity: 0.75; font-size: 15px;
+  }
+  .open { text-decoration: underline; text-underline-offset: 3px; }
+</style>

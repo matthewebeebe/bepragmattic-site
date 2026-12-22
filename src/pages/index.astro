@@ -1,0 +1,63 @@
+---
+// The homepage. Case study cards are built automatically from the case study files.
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { href, contact } from '../lib/site';
+
+const studies = (await getCollection('case-studies', (e) => !e.data.draft))
+  .sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="Matthew Beebe — Product designer, educator and writer">
+  <section class="band light intro">
+    <div class="inner">
+      <h1>Product designer, educator, and writer for 25 years.</h1>
+      <p>I turn real-world observation into strategy, and make it real.</p>
+    </div>
+  </section>
+
+  <section class="band dark" id="case-studies">
+    <div class="inner">
+      <h2>Case Studies</h2>
+      <ul class="cards">
+        {studies.map(({ id, data }) => (
+          <li>
+            <a href={href(id)}>
+              <h3>{data.title}</h3>
+              <p class="tagline">{data.tagline}</p>
+              <p class="meta">{data.year} | {data.role} | {data.engagement}</p>
+              <p class="summary">{data.summary}</p>
+              <span class="more">Read more →</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="band light" id="services">
+    <div class="inner narrow center">
+      <h2>What problem are you trying to solve?</h2>
+      <p class="sub">Services and the rest of the homepage come over in the next round.</p>
+      <a class="button solid" href={contact.booking}>Book a 30-minute call</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro { padding-top: clamp(32px, 6vw, 80px); }
+  h1 { font-size: clamp(40px, 6vw, 72px); letter-spacing: -0.025em; line-height: 1.05; max-width: 16ch; }
+  .intro p { font-size: clamp(19px, 2vw, 24px); font-style: italic; margin-top: 24px; }
+  .cards { list-style: none; padding: 0; margin: 0; display: grid; gap: 1px; background: color-mix(in srgb, var(--on-dark) 25%, transparent); }
+  @media (min-width: 760px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .cards li { background: var(--dark); }
+  .cards a { display: block; height: 100%; padding: 32px 32px 32px 0; text-decoration: none; }
+  @media (min-width: 760px) { .cards li:nth-child(even) a { padding-left: 32px; } }
+  .cards h3 { font-size: clamp(28px, 3vw, 38px); font-weight: 400; letter-spacing: -0.015em; }
+  .cards .tagline { font-style: italic; font-size: 19px; margin-top: 8px; }
+  .meta { font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; opacity: 0.75; margin-top: 18px; }
+  .summary { opacity: 0.9; }
+  .more { display: inline-block; margin-top: 8px; text-decoration: underline; text-underline-offset: 4px; }
+  .cards a:hover h3 { text-decoration: underline; text-underline-offset: 6px; }
+  .sub { opacity: 0.7; margin: 12px 0 28px; }
+  #services h2 { font-size: clamp(26px, 3vw, 36px); }
+</style>

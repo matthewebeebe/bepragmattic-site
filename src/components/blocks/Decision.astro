@@ -1,0 +1,15 @@
+---
+// One key decision: a bold headline, then the problem and what you did.
+// Put several inside <Columns count={3}>.
+interface Props { title: string }
+const { title } = Astro.props;
+---
+<div class="decision">
+  <h3>{title}</h3>
+  <slot />
+</div>
+
+<style>
+  .decision { border-top: 1px solid var(--rule); padding-top: 18px; }
+  .decision :global(strong) { font-weight: 600; }
+</style>

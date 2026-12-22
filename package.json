@@ -1,0 +1,19 @@
+{
+  "name": "bepragmattic",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "PREVIEW=1 astro build --outDir preview-dist"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@astrojs/mdx": "^8.2.1",
+    "astro": "^7.5.3"
+  },
+  "type": "module"
+}

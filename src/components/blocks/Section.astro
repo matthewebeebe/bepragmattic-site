@@ -1,0 +1,11 @@
+---
+// A full-width band. Everything in a case study sits inside one.
+//   tone:  light | dark | charcoal
+//   width: wide (page width) | narrow (reading width)
+//   center: centre the contents (for buttons)
+interface Props { tone?: 'light' | 'dark' | 'charcoal'; width?: 'wide' | 'narrow'; center?: boolean; id?: string }
+const { tone = 'light', width = 'narrow', center = false, id } = Astro.props;
+---
+<section class:list={['band', tone]} id={id}>
+  <div class:list={['inner', width, { center }]}><slot /></div>
+</section>

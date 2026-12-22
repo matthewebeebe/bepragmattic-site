@@ -89,11 +89,10 @@ const studies = (await getCollection('case-studies', (e) => !e.data.draft))
     .study { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: clamp(40px, 4vw, 64px); }
   }
   .study h3 { font-size: clamp(40px, 4.4vw, 68px); font-weight: 400; letter-spacing: -0.025em; line-height: 1.05; }
-  .study h3 a { text-decoration: none; }
   .study .tagline { font-style: italic; font-size: clamp(19px, 1.7vw, 24px); line-height: 1.35; margin: 0.8em 0 0.6em; }
   .study .meta { font-weight: 600; font-size: clamp(17px, 1.5vw, 21px); margin-bottom: 0.7em; }
   .study .summary { font-size: clamp(17px, 1.45vw, 20px); line-height: 1.55; }
-  .study .more { display: inline-block; margin-top: 4px; font-size: clamp(17px, 1.5vw, 21px); text-underline-offset: 5px; text-decoration-thickness: 1px; }
+  .study .more { display: inline-block; margin-top: 4px; font-size: clamp(17px, 1.5vw, 21px); }
   .note { opacity: 0.7; margin: 12px 0 28px; }
   #services h2 { font-size: clamp(26px, 3vw, 36px); }
 </style>

@@ -22,12 +22,12 @@ const { title, description = 'Matthew Beebe — product designer, educator and w
 <body>
   <header class="site-header">
     <div class="inner bar">
-      <a class="name" href={href('')}>Matthew Beebe</a>
+      <a class="name quiet" href={href('')}>Matthew Beebe</a>
       <nav>
-        <a href={href('') + '#case-studies'}>Case Studies</a>
-        <a href={href('') + '#services'}>Services</a>
-        <a href={href('') + '#contact'}>Contact</a>
-        <a href={contact.writing}>Writing ↗</a>
+        <a class="quiet" href={href('') + '#case-studies'}>Case Studies</a>
+        <a class="quiet" href={href('') + '#services'}>Services</a>
+        <a class="quiet" href={href('') + '#contact'}>Contact</a>
+        <a class="quiet" href={contact.writing}>Writing ↗</a>
         <a class="button solid" href={contact.booking}>Get in touch</a>
       </nav>
     </div>
@@ -48,10 +48,8 @@ const { title, description = 'Matthew Beebe — product designer, educator and w
 <style>
   .site-header { padding-block: 24px; }
   .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; }
-  .name { text-decoration: none; font-size: 18px; }
+  .name { font-size: 18px; }
   nav { display: flex; align-items: center; gap: 8px 28px; flex-wrap: wrap; font-size: 17px; }
-  nav a:not(.button) { text-decoration: none; }
-  nav a:not(.button):hover { text-decoration: underline; text-underline-offset: 4px; }
   @media (max-width: 760px) {
     nav { font-size: 15px; gap: 6px 18px; }
     nav .button { padding: 8px 18px; }

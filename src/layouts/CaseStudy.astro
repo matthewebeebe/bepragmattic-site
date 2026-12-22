@@ -41,12 +41,12 @@ const facts = [
     <nav class="band dark next-prev" aria-label="More case studies">
       <div class="inner">
         <div class="np">
-          {prev ? <a class="np-link" href={href(prev.slug)}><span>Previous</span>{prev.title}</a> : <span />}
+          {prev ? <a class="np-link" href={href(prev.slug)}><span>Previous</span><span class="t">{prev.title}</span></a> : <span />}
           <div class="cta">
             <p>Have a 0→1 product that needs to get real?</p>
             <a class="button" href={contact.booking}>Get in touch</a>
           </div>
-          {next ? <a class="np-link end" href={href(next.slug)}><span>Next</span>{next.title}</a> : <span />}
+          {next ? <a class="np-link end" href={href(next.slug)}><span>Next</span><span class="t">{next.title}</span></a> : <span />}
         </div>
       </div>
     </nav>
@@ -91,7 +91,8 @@ const facts = [
   @media (min-width: 760px) { .np { grid-template-columns: 1fr 1.4fr 1fr; } }
   .cta p { font-size: clamp(20px, 2vw, 24px); margin-bottom: 18px; }
   .np-link { text-decoration: none; font-size: 20px; display: grid; gap: 4px; }
-  .np-link span { font-size: 13px; text-transform: uppercase; letter-spacing: 0.14em; opacity: 0.7; }
-  .np-link:hover { text-decoration: underline; text-underline-offset: 5px; }
+  .np-link .t { text-decoration: underline; text-decoration-thickness: max(1px, 0.04em); text-underline-offset: 0.18em; transition: text-decoration-thickness 0.15s ease; }
+  .np-link:hover .t { text-decoration-thickness: max(2px, 0.09em); }
+  .np-link span:not(.t) { font-size: 13px; text-transform: uppercase; letter-spacing: 0.14em; opacity: 0.7; }
   @media (min-width: 760px) { .np-link { text-align: left; } .np-link.end { text-align: right; } }
 </style>

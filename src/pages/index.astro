@@ -81,13 +81,12 @@ const studies = (await getCollection('case-studies', (e) => !e.data.draft))
   .cue svg { animation: bob 2s ease-in-out infinite; }
   .cue.gone { opacity: 0; pointer-events: none; }
   @keyframes bob { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(5px); } }
-  /* Case study rows: live demo on one side, story on the other, alternating */
+  /* Case study rows: live demo on the left, story on the right */
   .section-title { font-size: clamp(44px, 5.4vw, 88px); font-weight: 400; letter-spacing: -0.03em; margin-bottom: clamp(40px, 6vw, 96px); }
   .studies { list-style: none; padding: 0; margin: 0; display: grid; gap: clamp(72px, 9vw, 140px); }
   .study { display: grid; gap: 32px; align-items: center; }
   @media (min-width: 900px) {
     .study { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: clamp(40px, 4vw, 64px); }
-    .study:nth-child(even) .teaser { order: 2; }
   }
   .study h3 { font-size: clamp(40px, 4.4vw, 68px); font-weight: 400; letter-spacing: -0.025em; line-height: 1.05; }
   .study h3 a { text-decoration: none; }

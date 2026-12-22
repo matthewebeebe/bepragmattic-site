@@ -1,6 +1,6 @@
 ---
-// A pill button that opens a demo in a new tab.
+// A pill button that opens a demo in the overlay (or a new tab if the overlay script is off).
 interface Props { href: string; label?: string }
 const { href, label = 'Open the demo' } = Astro.props;
 ---
-<a class="button" href={href} target="_blank" rel="noopener">{label}</a>
+<a class="button" href={href} target="_blank" rel="noopener" data-hx-open={href}>{label}</a>

@@ -1,7 +1,7 @@
 ---
 // The frame around every page: header, footer, fonts and shared styles.
 import '../styles/global.css';
-import { href, contact } from '../lib/site';
+import { href, contact, preview } from '../lib/site';
 
 interface Props { title: string; description?: string }
 const { title, description = 'Matthew Beebe — product designer, educator and writer.' } = Astro.props;
@@ -17,6 +17,7 @@ const { title, description = 'Matthew Beebe — product designer, educator and w
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..600;1,14..32,400&display=swap" rel="stylesheet" />
+  {!preview && <script is:inline src="https://matthewebeebe.github.io/demos/shared/hx-host.js" defer></script>}
 </head>
 <body>
   <header class="site-header">

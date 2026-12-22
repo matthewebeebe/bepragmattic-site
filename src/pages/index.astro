@@ -3,16 +3,28 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { href, contact } from '../lib/site';
+import { hero } from '../data/home';
 
 const studies = (await getCollection('case-studies', (e) => !e.data.draft))
   .sort((a, b) => a.data.order - b.data.order);
 ---
 <Base title="Matthew Beebe — Product designer, educator and writer">
-  <section class="band light intro">
-    <div class="inner">
-      <h1>Product designer, educator, and writer for 25 years.</h1>
-      <p>I turn real-world observation into strategy, and make it real.</p>
+  <section class="hero">
+    <div class="inner hero-body">
+      <h1>{hero.headline.map((line) => <span>{line}</span>)}</h1>
+      <p class="sub">{hero.sub}</p>
+      <ul class="pillars">
+        {hero.pillars.map((p) => (
+          <li>
+            <h2>{p.title}</h2>
+            <p>{p.body}</p>
+          </li>
+        ))}
+      </ul>
     </div>
+    <a class="cue" href="#case-studies" aria-label="Scroll to case studies">
+      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
   </section>
 
   <section class="band dark" id="case-studies">
@@ -37,16 +49,32 @@ const studies = (await getCollection('case-studies', (e) => !e.data.draft))
   <section class="band light" id="services">
     <div class="inner narrow center">
       <h2>What problem are you trying to solve?</h2>
-      <p class="sub">Services and the rest of the homepage come over in the next round.</p>
+      <p class="note">Services and the rest of the homepage come over in the next round.</p>
       <a class="button solid" href={contact.booking}>Book a 30-minute call</a>
     </div>
   </section>
 </Base>
 
 <style>
-  .intro { padding-top: clamp(32px, 6vw, 80px); }
-  h1 { font-size: clamp(40px, 6vw, 72px); letter-spacing: -0.025em; line-height: 1.05; max-width: 16ch; }
-  .intro p { font-size: clamp(19px, 2vw, 24px); font-style: italic; margin-top: 24px; }
+  /* Hero: fills the window below the header, with a scroll cue at the bottom */
+  .hero {
+    min-height: calc(100svh - var(--header-h, 96px));
+    display: flex; flex-direction: column; justify-content: center;
+    padding-block: clamp(24px, 5vh, 64px) 0;
+  }
+  .hero-body { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .hero h1 { font-size: clamp(40px, 5.4vw, 96px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.06; }
+  .hero h1 span { display: block; }
+  .sub { font-size: clamp(18px, 1.6vw, 22px); color: var(--muted); margin: clamp(20px, 3vw, 32px) 0 0; }
+  .pillars { list-style: none; padding: 0; margin: clamp(40px, 6vh, 64px) 0 0; display: grid; gap: 32px clamp(32px, 3.5vw, 48px); }
+  @media (min-width: 900px) { .pillars { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .pillars li { border-top: 1px solid var(--ink); padding-top: 22px; }
+  .pillars h2 { font-size: clamp(15px, 1.25vw, 19px); font-weight: 600; text-transform: uppercase; letter-spacing: 0.16em; line-height: 1.3; margin-bottom: 12px; }
+  .pillars p { color: var(--muted); font-size: clamp(16px, 1.25vw, 18px); line-height: 1.6; max-width: 34ch; margin: 0; }
+  .cue { align-self: center; display: grid; place-items: center; width: 48px; height: 48px; margin: 24px 0 16px; color: var(--muted); transition: opacity 0.3s; }
+  .cue svg { animation: bob 2s ease-in-out infinite; }
+  .cue.gone { opacity: 0; pointer-events: none; }
+  @keyframes bob { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(5px); } }
   .cards { list-style: none; padding: 0; margin: 0; display: grid; gap: 1px; background: color-mix(in srgb, var(--on-dark) 25%, transparent); }
   @media (min-width: 760px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .cards li { background: var(--dark); }
@@ -58,6 +86,18 @@ const studies = (await getCollection('case-studies', (e) => !e.data.draft))
   .summary { opacity: 0.9; }
   .more { display: inline-block; margin-top: 8px; text-decoration: underline; text-underline-offset: 4px; }
   .cards a:hover h3 { text-decoration: underline; text-underline-offset: 6px; }
-  .sub { opacity: 0.7; margin: 12px 0 28px; }
+  .note { opacity: 0.7; margin: 12px 0 28px; }
   #services h2 { font-size: clamp(26px, 3vw, 36px); }
 </style>
+
+<script>
+  // Fade the scroll cue once the visitor scrolls past 100px; bring it back at the top
+  {
+    const cue = document.querySelector('.cue');
+    if (cue) {
+      const update = () => cue.classList.toggle('gone', window.scrollY > 100);
+      addEventListener('scroll', update, { passive: true });
+      update();
+    }
+  }
+</script>

@@ -5,6 +5,7 @@
   --dark: #2b2a26;       /* dark bands */
   --charcoal: #353432;   /* galleries and footer */
   --on-dark: #ecebe6;    /* text on dark bands */
+  --muted: #5d5a54;      /* secondary text */
   --rule: color-mix(in srgb, currentColor 30%, transparent);
 
   --font: 'Inter', system-ui, -apple-system, sans-serif;
@@ -15,7 +16,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
-html { scroll-padding-top: 24px; }
+html { scroll-padding-top: 24px; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body {
   margin: 0;
   background: var(--paper);

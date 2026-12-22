@@ -65,16 +65,17 @@ p:last-child { margin-bottom: 0; }
   .cols.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-/* Buttons */
+/* Buttons: outline pills fill in on hover; the solid pill empties out */
 .button {
   display: inline-block; padding: 11px 26px; border-radius: 999px;
-  border: 1px solid currentColor; text-decoration: none; font-size: 15px;
-  transition: background 0.15s, color 0.15s;
+  border: 1px solid currentColor; background: transparent; font-size: 15px;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
-.button:hover { background: currentColor; }
-.band.light .button:hover { color: var(--paper); background: var(--ink); }
-.band.dark .button:hover, .band.charcoal .button:hover { color: var(--dark); background: var(--on-dark); }
+.band.light .button:hover, .button:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.band.dark .button:hover, .band.charcoal .button:hover { background: var(--on-dark); border-color: var(--on-dark); color: var(--dark); }
 .button.solid { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.button.solid:hover { background: transparent; color: var(--ink); }
+.button:active { transform: translateY(1px); }
 .center { text-align: center; }
 
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

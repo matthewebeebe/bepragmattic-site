@@ -88,6 +88,9 @@ const studies = (await getCollection('case-studies', (e) => !e.data.draft))
   @media (min-width: 900px) {
     .study { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: clamp(40px, 4vw, 64px); }
   }
+  /* Headlines get a lighter underline than body links */
+  .study h3 a { text-decoration-thickness: max(1px, 0.02em); text-underline-offset: 0.12em; }
+  .study h3 a:hover { text-decoration-thickness: max(2px, 0.045em); }
   .study h3 { font-size: clamp(40px, 4.4vw, 68px); font-weight: 400; letter-spacing: -0.025em; line-height: 1.05; }
   .study .tagline { font-style: italic; font-size: clamp(19px, 1.7vw, 24px); line-height: 1.35; margin: 0.8em 0 0.6em; }
   .study .meta { font-weight: 600; font-size: clamp(17px, 1.5vw, 21px); margin-bottom: 0.7em; }

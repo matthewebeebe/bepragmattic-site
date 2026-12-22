@@ -77,13 +77,13 @@ const facts = [
   /* Hero layout "side": words and facts on the left, demo on the right */
   .side .inner { display: grid; gap: 40px; }
   @media (min-width: 900px) {
-    .side .inner { grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); grid-template-areas: 'intro media' 'facts media'; column-gap: clamp(48px, 7vw, 120px); row-gap: 48px; align-items: start; }
+    .side .inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'intro media' 'facts media'; column-gap: clamp(48px, 7vw, 120px); row-gap: 48px; align-items: start; }
     .side .intro { grid-area: intro; align-self: end; }
     .side .media { grid-area: media; align-self: center; }
     .side .facts { grid-area: facts; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   @media (max-width: 899px) {
-    .side .media { max-width: 360px; margin-inline: auto; width: 100%; }
+    .side .media { max-width: 520px; margin-inline: auto; width: 100%; }
   }
 
   /* Previous / next */

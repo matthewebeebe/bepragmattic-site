@@ -54,13 +54,6 @@ const studies = (await getCollection('case-studies', (e) => !e.data.draft))
     </div>
   </section>
 
-  <section class="band light" id="services">
-    <div class="inner narrow center">
-      <h2>What problem are you trying to solve?</h2>
-      <p class="note">Services and the rest of the homepage come over in the next round.</p>
-      <a class="button solid" href={contact.booking}>Book a 30-minute call</a>
-    </div>
-  </section>
 </Base>
 
 <style>
@@ -99,8 +92,6 @@ const studies = (await getCollection('case-studies', (e) => !e.data.draft))
   .study .meta { font-weight: 600; font-size: clamp(17px, 1.5vw, 21px); margin-bottom: 0.7em; }
   .study .summary { font-size: clamp(17px, 1.45vw, 20px); line-height: 1.55; }
   .study .more { display: inline-block; margin-top: 4px; font-size: clamp(17px, 1.5vw, 21px); }
-  .note { opacity: 0.7; margin: 12px 0 28px; }
-  #services h2 { font-size: clamp(26px, 3vw, 36px); }
 </style>
 
 <script>

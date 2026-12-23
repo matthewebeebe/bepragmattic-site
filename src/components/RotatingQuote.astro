@@ -7,8 +7,8 @@ const first = quote.words[0];
 <section class="pm-quote">
   <div class="inner">
     <p class="line">
-      {quote.before} <span class="rot"><span class="rot-inner">{first}</span></span><b>.</b>
-      <br />{quote.after}
+      <span class="clause">{quote.before} <span class="rot"><span class="rot-inner">{first}</span></span><b>.</b></span>
+      <span class="clause">{quote.after}</span>
     </p>
     <p class="cta"><a class="button" href="#contact">{quote.button}</a></p>
   </div>
@@ -29,7 +29,20 @@ const first = quote.words[0];
         const w = Math.ceil(inner.getBoundingClientRect().width);
         inner.textContent = prev; inner.style.transition = ''; return w;
       };
-      const fit = () => { rot.style.width = widthOf(words[i]) + 'px'; };
+      const line = el.querySelector('.line');
+      // On wide screens each clause sits on one line; hold the block at its widest
+      // so it doesn't shift sideways as the word changes.
+      const holdWidth = () => {
+        line.style.minWidth = '';
+        rot.style.transition = 'none';
+        let max = 0;
+        for (const w of words) { rot.style.width = widthOf(w) + 'px'; max = Math.max(max, line.getBoundingClientRect().width); }
+        line.style.minWidth = Math.ceil(max) + 'px';
+        rot.style.width = widthOf(words[i]) + 'px';
+        void rot.offsetWidth;
+        rot.style.transition = '';
+      };
+      const fit = () => holdWidth();
       const step = () => {
         const next = (i + 1) % words.length;
         inner.classList.add('out');
@@ -55,6 +68,13 @@ const first = quote.words[0];
   .pm-quote { border-block: 1px solid var(--rule); padding-block: clamp(72px, 10vw, 120px); }
   .inner { display: grid; justify-items: center; }
   .line { font-size: clamp(28px, 3.1vw, 46px); line-height: 1.3; letter-spacing: 0.005em; max-width: 13.6em; margin: 0; }
+  .clause { display: block; }
+  .clause + .clause { margin-top: 0.45em; }
+  /* Wider screens: each clause on its own single line */
+  @media (min-width: 900px) {
+    .line { max-width: none; width: max-content; }
+    .clause { white-space: nowrap; }
+  }
   .line b { font-weight: 700; }
   .rot { display: inline-block; vertical-align: bottom; font-weight: 700; white-space: nowrap; }
   .js .rot { overflow: hidden; padding-block: 0.08em; margin-block: -0.08em; transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1); }

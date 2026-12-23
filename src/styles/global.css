@@ -29,18 +29,19 @@ body {
 img, iframe { display: block; max-width: 100%; }
 a { color: inherit; }
 
-/* Text links: a fine underline that gets heavier on hover.
+/* Underlines come in three weights: none, light and heavy.
+   Text links go light → heavy on hover; quiet links (nav, site name) go none → light.
    Thickness scales with the type, so big headlines and small links match. */
+:root { --ul-light: max(1px, 0.04em); --ul-heavy: max(2px, 0.09em); }
 a {
   text-decoration-line: underline;
-  text-decoration-thickness: max(1px, 0.04em);
+  text-decoration-thickness: var(--ul-light);
   text-underline-offset: 0.18em;
   transition: text-decoration-thickness 0.15s ease, text-decoration-color 0.15s ease;
 }
-a:hover { text-decoration-thickness: max(2px, 0.09em); }
-/* Quiet links (nav, the site name): no line until hover */
+a:hover { text-decoration-thickness: var(--ul-heavy); }
 .quiet { text-decoration-color: transparent; }
-.quiet:hover { text-decoration-color: currentColor; }
+.quiet:hover { text-decoration-color: currentColor; text-decoration-thickness: var(--ul-light); }
 .button, .cue { text-decoration: none; }
 h1, h2, h3, h4 { font-weight: 400; margin: 0; line-height: 1.1; }
 p { margin: 0 0 1em; }

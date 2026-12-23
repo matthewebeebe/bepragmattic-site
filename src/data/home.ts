@@ -27,3 +27,11 @@ export const quote = {
   after: 'You’re not sure what to do about them.',
   button: 'What problem are you trying to solve?',
 };
+
+// The hiring note after the case studies
+export const hiring = {
+  lead: 'Hiring a Staff Designer?',
+  body: 'I’ve spent 25 years shaping human-centered systems across product, interaction, brand, and content. I’m seeking to join the right team full‑time. If you’re building something challenging and want research, interaction design, and strategy in one senior designer, let’s talk.',
+  button: 'Get in touch',
+  email: 'mailto:matt@bepragmattic.com?subject=We%20need%20design%20help!',
+};

@@ -3,7 +3,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { href, contact } from '../lib/site';
-import { hero } from '../data/home';
+import { hero, hiring } from '../data/home';
 import Demo from '../components/blocks/Demo.astro';
 import RotatingQuote from '../components/RotatingQuote.astro';
 
@@ -54,6 +54,15 @@ const studies = (await getCollection('case-studies', (e) => !e.data.draft))
     </div>
   </section>
 
+  <section class="band light hiring">
+    <div class="inner narrow">
+      <div class="hiring-body">
+        <p><strong>{hiring.lead}</strong> {hiring.body}</p>
+        <a class="button solid" href={hiring.email}>{hiring.button}</a>
+      </div>
+    </div>
+  </section>
+
 </Base>
 
 <style>
@@ -92,6 +101,10 @@ const studies = (await getCollection('case-studies', (e) => !e.data.draft))
   .study .meta { font-weight: 600; font-size: clamp(17px, 1.5vw, 21px); margin-bottom: 0.7em; }
   .study .summary { font-size: clamp(17px, 1.45vw, 20px); line-height: 1.55; }
   .study .more { display: inline-block; margin-top: 4px; font-size: clamp(17px, 1.5vw, 21px); }
+  /* Hiring note */
+  .hiring-body { border-top: 1px solid var(--rule); padding-top: clamp(48px, 7vw, 88px); }
+  .hiring p { font-size: clamp(21px, 2vw, 28px); line-height: 1.45; letter-spacing: -0.005em; margin-bottom: 1.4em; }
+  .hiring strong { font-weight: 600; }
 </style>
 
 <script>

@@ -5,6 +5,7 @@ import Base from '../layouts/Base.astro';
 import { href, contact } from '../lib/site';
 import { hero } from '../data/home';
 import Demo from '../components/blocks/Demo.astro';
+import RotatingQuote from '../components/RotatingQuote.astro';
 
 const studies = (await getCollection('case-studies', (e) => !e.data.draft))
   .sort((a, b) => a.data.order - b.data.order);
@@ -27,6 +28,8 @@ const studies = (await getCollection('case-studies', (e) => !e.data.draft))
       <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </a>
   </section>
+
+  <RotatingQuote />
 
   <section class="band light" id="case-studies">
     <div class="inner">

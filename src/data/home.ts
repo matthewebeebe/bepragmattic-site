@@ -19,3 +19,11 @@ export const hero = {
     },
   ],
 };
+
+// The rotating quote under the hero. The first word is what shows without motion.
+export const quote = {
+  before: 'You know you have problems with',
+  words: ['product', 'usability', 'design', 'engagement', 'retention', 'brand'],
+  after: 'You’re not sure what to do about them.',
+  button: 'What problem are you trying to solve?',
+};

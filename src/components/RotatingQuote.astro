@@ -1,0 +1,69 @@
+---
+// "You know you have problems with ___." The word cycles; the period glides with it.
+import { quote } from '../data/home';
+import { contact } from '../lib/site';
+const first = quote.words[0];
+---
+<section class="pm-quote">
+  <div class="inner">
+    <p class="line">
+      {quote.before} <span class="rot"><span class="rot-inner">{first}</span></span><b>.</b>
+      <br />{quote.after}
+    </p>
+    <p class="cta"><a class="button" href="#contact">{quote.button}</a></p>
+  </div>
+</section>
+
+<script define:vars={{ words: quote.words }}>
+  {
+    const el = document.querySelector('.pm-quote');
+    const rot = el?.querySelector('.rot');
+    const inner = el?.querySelector('.rot-inner');
+    if (el && rot && inner) {
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const HOLD = 1900, OUT = 400; // how long each word sits; how fast it swaps
+      let i = 0, timer = null, running = false;
+      el.classList.add('js');
+      const widthOf = (t) => {
+        const prev = inner.textContent; inner.style.transition = 'none'; inner.textContent = t;
+        const w = Math.ceil(inner.getBoundingClientRect().width);
+        inner.textContent = prev; inner.style.transition = ''; return w;
+      };
+      const fit = () => { rot.style.width = widthOf(words[i]) + 'px'; };
+      const step = () => {
+        const next = (i + 1) % words.length;
+        inner.classList.add('out');
+        setTimeout(() => {
+          inner.textContent = words[next];
+          rot.style.width = widthOf(words[next]) + 'px';
+          inner.classList.remove('out'); inner.classList.add('pre');
+          requestAnimationFrame(() => requestAnimationFrame(() => inner.classList.remove('pre')));
+          i = next;
+        }, reduce ? 200 : OUT);
+        timer = setTimeout(step, HOLD);
+      };
+      const start = () => { if (running) return; running = true; fit(); timer = setTimeout(step, HOLD); };
+      const stop = () => { running = false; clearTimeout(timer); };
+      document.fonts?.ready.then(fit);
+      addEventListener('resize', () => { if (!inner.classList.contains('out')) fit(); });
+      new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? start() : stop())), { threshold: 0.4 }).observe(el);
+    }
+  }
+</script>
+
+<style>
+  .pm-quote { border-block: 1px solid var(--rule); padding-block: clamp(72px, 10vw, 120px); }
+  .inner { display: grid; justify-items: center; }
+  .line { font-size: clamp(28px, 3.1vw, 46px); line-height: 1.3; letter-spacing: 0.005em; max-width: 13.6em; margin: 0; }
+  .line b { font-weight: 700; }
+  .rot { display: inline-block; vertical-align: bottom; font-weight: 700; white-space: nowrap; }
+  .js .rot { overflow: hidden; padding-block: 0.08em; margin-block: -0.08em; transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+  .rot-inner { display: inline-block; transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease; }
+  .rot-inner.out { transform: translateY(-0.6em); opacity: 0; }
+  .rot-inner.pre { transform: translateY(0.6em); opacity: 0; transition: none; }
+  .cta { margin: clamp(48px, 7vw, 88px) 0 0; }
+  .cta .button { font-size: clamp(15px, 1.2vw, 17px); padding: 12px 28px; }
+  @media (prefers-reduced-motion: reduce) {
+    .rot-inner.out, .rot-inner.pre { transform: none; }
+  }
+</style>

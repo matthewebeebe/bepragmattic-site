@@ -7,7 +7,7 @@ const first = quote.words[0];
 <section class="pm-quote">
   <div class="inner">
     <p class="line">
-      <span class="clause">{quote.before} <span class="rot"><span class="rot-inner">{first}</span></span><b>.</b></span>
+      <span class="clause">{quote.before} <span class="word"><span class="rot"><span class="rot-inner">{first}</span></span><b>.</b></span></span>
       <span class="clause">{quote.after}</span>
     </p>
     <p class="cta"><a class="button" href="#contact">{quote.button}</a></p>
@@ -33,11 +33,16 @@ const first = quote.words[0];
       // On wide screens each clause sits on one line; hold the block at its widest
       // so it doesn't shift sideways as the word changes.
       const holdWidth = () => {
-        line.style.minWidth = '';
+        line.style.minWidth = ''; line.style.minHeight = '';
         rot.style.transition = 'none';
-        let max = 0;
-        for (const w of words) { rot.style.width = widthOf(w) + 'px'; max = Math.max(max, line.getBoundingClientRect().width); }
+        let max = 0, tall = 0;
+        for (const w of words) {
+          rot.style.width = widthOf(w) + 'px';
+          const r = line.getBoundingClientRect();
+          max = Math.max(max, r.width); tall = Math.max(tall, r.height);
+        }
         line.style.minWidth = Math.ceil(max) + 'px';
+        line.style.minHeight = Math.ceil(tall) + 'px'; // never pushes the page around
         rot.style.width = widthOf(words[i]) + 'px';
         void rot.offsetWidth;
         rot.style.transition = '';
@@ -69,6 +74,9 @@ const first = quote.words[0];
   .inner { display: grid; justify-items: center; }
   .line { font-size: clamp(28px, 3.1vw, 46px); line-height: 1.3; letter-spacing: 0.005em; max-width: 13.6em; margin: 0; }
   .clause { display: block; }
+  .word { white-space: nowrap; }
+  /* Narrow screens: the rotating word gets its own line, so a long word never rewraps the sentence */
+  @media (max-width: 899px) { .word { display: block; } }
   .clause + .clause { margin-top: 0.45em; }
   /* Wider screens: each clause on its own single line */
   @media (min-width: 900px) {

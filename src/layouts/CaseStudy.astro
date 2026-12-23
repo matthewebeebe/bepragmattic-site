@@ -11,6 +11,14 @@ interface Props { data: any; prev?: Neighbor; next?: Neighbor }
 const { data, prev, next } = Astro.props;
 const { hero } = data;
 
+// The hero demo plays as a quiet preview with no pill of its own;
+// one consistent text link under it opens the full demo.
+const previewUrl = new URL(hero.demo);
+previewUrl.searchParams.set('pill', '0');
+const fullUrl = new URL(hero.demo);
+['mode', 'ink', 'look', 'pill', 'label', 'go'].forEach((k) => fullUrl.searchParams.delete(k));
+fullUrl.searchParams.set('bg', 'none');
+
 const facts = [
   ['Year', data.year],
   ['Role', `${data.role} | ${data.engagement}`],
@@ -28,7 +36,13 @@ const facts = [
           <p class="tagline">{data.tagline}</p>
         </div>
         <div class="media">
-          <Demo src={hero.demo} ratio={hero.ratio} maxWidth={hero.maxWidth} title={`${data.title} demo`} />
+          <Demo src={previewUrl.href} ratio={hero.ratio} maxWidth={hero.maxWidth} title={`${data.title} demo`} />
+          <p class="try" style={`max-width:${hero.maxWidth}`}>
+            <a href={fullUrl.href} target="_blank" rel="noopener" data-hx-open={fullUrl.href}>
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Try the interactive demo
+            </a>
+          </p>
         </div>
         <dl class="facts">
           {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
@@ -57,6 +71,12 @@ const facts = [
   .hero { padding-top: clamp(24px, 4vw, 56px); }
   h1 { font-size: clamp(48px, 7vw, 84px); letter-spacing: -0.025em; line-height: 1; }
   .tagline { font-style: italic; font-size: clamp(20px, 2.2vw, 27px); line-height: 1.3; margin-top: 0.7em; max-width: 26ch; }
+
+  /* Quiet link under the hero demo */
+  .try { margin: 14px auto 0; width: 100%; font-size: 15px; text-align: right; }
+  .try a { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
+  .try a:hover { color: var(--ink); }
+  .try svg { flex: none; }
 
   /* Info line */
   .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 32px; margin: 0; }

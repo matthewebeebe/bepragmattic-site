@@ -58,7 +58,7 @@ const studies = (await getCollection('case-studies', (e) => !e.data.draft))
     <div class="inner narrow">
       <div class="hiring-body">
         <p><strong>{hiring.lead}</strong> {hiring.body}</p>
-        <a class="button solid" href={hiring.email}>{hiring.button}</a>
+        <p class="center"><a class="button solid" href={hiring.email}>{hiring.button}</a></p>
       </div>
     </div>
   </section>

@@ -32,7 +32,9 @@ const { src, poster, ratio = '1 / 1', maxWidth = '100%', caption } = Astro.props
 </script>
 
 <style>
-  .loop { margin: 0 auto; width: 100%; max-width: var(--max); }
+  .loop { margin: 32px auto 40px; width: 100%; max-width: var(--max); }
+  .loop:first-child { margin-top: 0; }
+  .loop:last-child { margin-bottom: 0; }
   video, .stand-in { width: 100%; aspect-ratio: var(--ratio); display: block; object-fit: cover; border-radius: 4px; background: color-mix(in srgb, currentColor 8%, transparent); }
   .stand-in { display: grid; place-content: center; font-size: 13px; }
   figcaption { margin-top: 12px; font-size: 14px; line-height: 1.45; opacity: 0.85; }

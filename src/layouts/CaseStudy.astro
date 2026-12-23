@@ -3,7 +3,7 @@
 // It draws the hero, the info line and the previous/next footer;
 // the story in between comes from the case study's own file.
 import Base from './Base.astro';
-import Demo from '../components/blocks/Demo.astro';
+import Media from '../components/Media.astro';
 import { href, contact } from '../lib/site';
 
 interface Neighbor { slug: string; title: string }
@@ -13,11 +13,14 @@ const { hero } = data;
 
 // The hero demo plays as a quiet preview with no pill of its own;
 // one consistent text link under it opens the full demo.
-const previewUrl = new URL(hero.demo);
-previewUrl.searchParams.set('pill', '0');
-const fullUrl = new URL(hero.demo);
-['mode', 'ink', 'look', 'pill', 'label', 'go'].forEach((k) => fullUrl.searchParams.delete(k));
-fullUrl.searchParams.set('bg', 'none');
+let previewUrl: URL | null = null, fullUrl: URL | null = null;
+if (hero.demo) {
+  previewUrl = new URL(hero.demo);
+  previewUrl.searchParams.set('pill', '0');
+  fullUrl = new URL(hero.demo);
+  ['mode', 'ink', 'look', 'pill', 'label', 'go'].forEach((k) => fullUrl!.searchParams.delete(k));
+  fullUrl.searchParams.set('bg', 'none');
+}
 
 const facts = [
   ['Year', data.year],
@@ -36,13 +39,16 @@ const facts = [
           <p class="tagline">{data.tagline}</p>
         </div>
         <div class="media">
-          <Demo src={previewUrl.href} ratio={hero.ratio} maxWidth={hero.maxWidth} title={`${data.title} demo`} />
-          <p class="try" style={`max-width:${hero.maxWidth}`}>
-            <a href={fullUrl.href} target="_blank" rel="noopener" data-hx-open={fullUrl.href}>
-              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              Try the interactive demo
-            </a>
-          </p>
+          <Media demo={previewUrl?.href} video={hero.video} image={hero.image} alt={hero.alt} poster={hero.poster}
+                 ratio={hero.ratio} maxWidth={hero.maxWidth} title={`${data.title} demo`} />
+          {fullUrl && (
+            <p class="try" style={`max-width:${hero.maxWidth}`}>
+              <a href={fullUrl.href} target="_blank" rel="noopener" data-hx-open={fullUrl.href}>
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Try the interactive demo
+              </a>
+            </p>
+          )}
         </div>
         <dl class="facts">
           {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}

@@ -1,0 +1,163 @@
+---
+title: hiku
+tagline: Research and design that grew six-month retention from 39% to 62%
+cardTagline: Drove six-month retention from 39% to 62% for a connected kitchen device.
+order: 3
+year: 2014–2016
+role: Head of Product and Design
+engagement: Full-time
+team: Founders, hardware and app engineers
+scope: Research, app and device UX, launch video art direction
+outcome: Six-month retention from 39% to 62%
+summary: "hiku helped busy families build a shared grocery list by scanning barcodes and recognizing voice—but a subscription model lives or dies on retention. I paired behavioral data with in-kitchen research to find the unglamorous, decisive friction (a dead battery, a skipped app download) and designed it out. Over two years, six-month retention climbed from 39% to 62%."
+hero:
+  demo: https://matthewebeebe.github.io/demos/hiku/?mode=preview&bg=none&ink=dark&v=10
+  layout: side
+  ratio: 445 / 680
+  maxWidth: 445px
+teaser:
+  video: https://video.squarespace-cdn.com/content/v1/61d389bf7da8252dc578c700/98f0597a-8a54-47aa-8b81-4ef3691d1386/playlist.m3u8
+  poster: https://video.squarespace-cdn.com/content/v1/61d389bf7da8252dc578c700/98f0597a-8a54-47aa-8b81-4ef3691d1386/thumbnail
+  ratio: 1 / 1
+---
+
+<Lede>
+
+In 2014, before smart speakers and online grocery went mainstream, hiku pioneered the connected grocery list, a category Amazon soon entered with a scanner of its own. Families could scan a barcode or speak an item to add it to a shared list. hiku became a popular holiday gift, but while people loved the idea, many never made it a habit.
+
+</Lede>
+
+<Section>
+
+## The Context
+
+hiku was a connected device and companion app that helped busy families stay on top of grocery shopping. Sitting on the kitchen counter, it scanned barcodes and recognized voice to build a shared grocery list on everyone’s phone—one-button simple, so the whole household could keep the list current. I worked on hiku through early product development, launch, and post-launch optimization, living with a hardware-plus-software product as it met real kitchens.
+
+<Video src="https://player.vimeo.com/video/389536123" caption="hiku sizzle reel I art directed." />
+
+hiku’s business wasn’t the device—it was the data. Because people used their hiku list for everything they planned to buy, across every store they shopped, it captured purchase intent no single retailer could see. That data was only valuable if people kept using it, which made retention the whole game.
+
+## The Problem
+
+At launch, 39% of users were still active after six months—not enough for a model built on sustained engagement. To focus the research, I partnered with engineering to implement Mixpanel, giving us real visibility into behavior and drop-off across the customer journey. Two problems stood out: getting started, where many users never connected the device to Wi-Fi or used only scanning or voice rather than both; and staying with it, where people who never formed a real habit drifted away over time.
+
+</Section>
+
+<Section tone="charcoal" width="wide">
+
+## User Research
+
+I visited people in their homes and went on shop-alongs to discover why people who liked hiku stopped using it.
+
+<div style="margin-block: 48px 72px">
+<Gallery cols={3} images={[
+  { src: "https://images.squarespace-cdn.com/content/v1/61d389bf7da8252dc578c700/fed5f63c-27bb-47fc-a609-31507f9ffa47/user+research+-+2+%281%29.jpg", caption: "Home visits started at the fridge, the family’s shared message board." },
+  { src: "https://images.squarespace-cdn.com/content/v1/61d389bf7da8252dc578c700/5adbab49-79f7-4914-a9f1-1264041af5a9/user+research+-+4+%281%29.jpg", caption: "Planning lived in two places at once: a paper meal plan and lists on a phone." },
+  { src: "https://images.squarespace-cdn.com/content/v1/61d389bf7da8252dc578c700/3fc693be-06a0-4fd8-85b4-732a80441842/user+research+-+6.jpg", caption: "Taking stock: what’s already in the freezer decides what goes on the list." },
+  { src: "https://images.squarespace-cdn.com/content/v1/61d389bf7da8252dc578c700/48afcb98-128e-4293-81b4-13035cea2e9b/fridge%402x.png", caption: "The list starts at the moment something runs out." },
+  { src: "https://images.squarespace-cdn.com/content/v1/61d389bf7da8252dc578c700/5378e825-c491-4c8f-b9b9-eee9fd81721c/grocery+aisle.png", caption: "In the store, the list has to work one-handed, with a cart in the other." },
+  { src: "https://images.squarespace-cdn.com/content/v1/61d389bf7da8252dc578c700/26e90c86-b3f8-4e9d-a364-7a3a6ed95b04/grocery+cart.png", caption: "The goal: a list to help you get everything you need and nothing you don't." },
+]} />
+</div>
+
+<Columns count={3}>
+  <Decision title="Onboarding">
+
+  I watched people set up the device and documented friction at nearly every step: not realizing the app had to be downloaded first, getting blocked by unclear instructions or forgotten Wi-Fi passwords, stalling on ambiguous calls to action. Some people even pressed the wrong end of the device, thinking it was the button.
+
+  </Decision>
+  <Decision title="Battery">
+
+  Even people who got set up fell off, and a common reason was absurdly simple: the device ran out of battery and never got recharged.
+
+  </Decision>
+  <Decision title="Easy Add">
+
+  The device was the primary way people added items, but they still wanted an efficient way to add items in the app. A common experience was sitting in the grocery store parking lot and wanting to build a list—and it was a clunky, time-consuming task.
+
+  </Decision>
+  <Decision title="Confidence">
+
+  People kept a list for each store they shopped at. hiku learned where items belonged: move paper towels to your Whole Foods list once, and they went there every time after. Usually that was a convenience, but when people weren’t sure where something had landed, they had to dig through several lists to confirm it had been added—and added to the right one.
+
+  </Decision>
+  <Decision title="Online Shopping">
+
+  People wanted control over which items they bought at which stores—and that included shopping online. That lined up with a strategic priority for the company: connecting hiku to e-commerce grocery retailers.
+
+  </Decision>
+</Columns>
+
+</Section>
+
+<Section width="wide">
+
+## Design
+
+Working directly with the CEO and engineering team, I designed a fix for each problem.
+
+<div style="margin-top: 48px">
+<Columns widths="1fr 2fr">
+  <Col>
+
+  ### Onboarding
+
+  I redesigned the Quick Start guide around an unmistakable “download the app” call to action, added a sticker to the device that made the button impossible to miss, reimagined the in-app onboarding flow, and made a help video showing exactly how to scan and speak with hiku.
+
+  </Col>
+  <Col>
+  <Video src="https://player.vimeo.com/video/389537567" />
+  </Col>
+</Columns>
+</div>
+
+<div style="margin-top: 72px">
+<Columns widths="1fr 2fr">
+  <Col>
+
+  ### Easy Add
+
+  I explored several layouts for adding items, with three goals: scan within the app, pick from regular items, and make it fast to add while sitting in the parking lot. One option put scanning, typing, and picking from a list all at the same level, but that was the wrong side of 80/20, since most of the time people type. Other options crowded too many tap targets into a small space, or took too many taps to add several items.
+
+  **I chose a layout with typing up front and smarter suggestions, scanning and regulars one tap away, and a redesigned Quantity Picker for quick increments.**
+
+  </Col>
+  <Col>
+  <Demo src="https://matthewebeebe.github.io/demos/hiku-exploration/?bg=none&ink=dark&v=4" ratio="597 / 461" maxWidth="100%" title="hiku Easy Add explorations" />
+  </Col>
+</Columns>
+</div>
+
+<div style="margin-top: 72px">
+<Columns count={3}>
+  <Decision title="Confidence">
+
+  I created a new list called “Recently Added” which included a control to change which list(s) each item was added to.
+
+  </Decision>
+  <Decision title="Online Shopping">
+
+  I designed a system that let people easily choose which items to buy in a brick-and-mortar store, and which to order online—and from which connected retailer.
+
+  </Decision>
+  <Decision title="Battery Alerts">
+
+  We added clear in-app battery-level indicators and proactive low-battery “time to charge” notifications so the device did not mysteriously stop working.
+
+  </Decision>
+</Columns>
+</div>
+
+<p class="center" style="margin-top: 64px"><DemoButton href="https://matthewebeebe.github.io/demos/hiku/?bg=dfdcd3&ink=dark" /></p>
+
+</Section>
+
+<Section tone="charcoal">
+
+## The Outcome
+
+hiku was a popular holiday gift, which made post-holiday retention the metric that mattered most. Over two years of incremental, research- and analytics-informed improvements, six-month retention climbed from 39% to 62%. We also pursued distribution through retail partners who connected hiku to their e-commerce platforms—pilots with Peapod, Walmart, HEB, and Chronodrive in France—but those partnerships proved hard to sustain.
+
+hiku is where I learned to see retention as a design goal—pairing behavioral data with in-context research to find the unglamorous, decisive friction (a dead battery, a missed download) and designing it out. Working with a founder and a small engineering team, I learned to own the number, not just the screens.
+
+</Section>

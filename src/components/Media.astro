@@ -1,0 +1,21 @@
+---
+// One piece of media: a live demo, a looping video or an image.
+import Demo from './blocks/Demo.astro';
+import LoopVideo from './blocks/LoopVideo.astro';
+import { preview } from '../lib/site';
+interface Props { demo?: string; video?: string; image?: string; alt?: string; poster?: string; ratio?: string; maxWidth?: string; title?: string }
+const { demo, video, image, alt = '', poster, ratio = '16 / 10', maxWidth = '830px', title = 'Demo' } = Astro.props;
+---
+{demo ? <Demo src={demo} ratio={ratio} maxWidth={maxWidth} title={title} />
+ : video ? <LoopVideo src={video} poster={poster} ratio={ratio} maxWidth={maxWidth} />
+ : image ? (
+   <div class="img" style={`--ratio:${ratio};--max:${maxWidth}`}>
+     {preview ? <div class="stand-in" role="img" aria-label={alt}>Image from the current site</div> : <img src={image} alt={alt} />}
+   </div>
+ ) : null}
+
+<style>
+  .img { width: 100%; max-width: var(--max); margin-inline: auto; }
+  .img img { width: 100%; height: auto; display: block; }
+  .stand-in { aspect-ratio: var(--ratio); display: grid; place-content: center; font-size: 13px; background: color-mix(in srgb, currentColor 10%, transparent); }
+</style>

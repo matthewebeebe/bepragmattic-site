@@ -17,17 +17,27 @@ const caseStudies = defineCollection({
     scope: z.string().optional(),
     outcome: z.string().optional(),
     summary: z.string(), // the short description on the homepage card
+    // What sits at the top: give ONE of demo (live demo URL), video (looping video URL) or image
     hero: z.object({
-      demo: z.string(), // URL of the demo shown at the top
+      demo: z.string().optional(),
+      video: z.string().optional(),
+      image: z.string().optional(),
+      alt: z.string().optional(),
+      poster: z.string().optional(),
       layout: z.enum(['side', 'stacked']).default('stacked'),
-      ratio: z.string().default('16 / 10'), // width / height of the demo frame
+      ratio: z.string().default('16 / 10'), // width / height of the frame
       maxWidth: z.string().default('830px'),
     }),
-    // The live demo on the homepage card (leave out to use the hero demo)
+    // The homepage card's media (same options; leave out to reuse the hero)
     teaser: z.object({
-      demo: z.string(),
+      demo: z.string().optional(),
+      video: z.string().optional(),
+      image: z.string().optional(),
+      alt: z.string().optional(),
+      poster: z.string().optional(),
       ratio: z.string().default('4 / 3'),
     }).optional(),
+    cardTagline: z.string().optional(), // a different tagline for the homepage card
     draft: z.boolean().default(false),
   }),
 });

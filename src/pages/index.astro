@@ -4,7 +4,7 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { href, contact } from '../lib/site';
 import { hero, hiring } from '../data/home';
-import Demo from '../components/blocks/Demo.astro';
+import Media from '../components/Media.astro';
 import RotatingQuote from '../components/RotatingQuote.astro';
 
 const studies = (await getCollection('case-studies', (e) => !e.data.draft))
@@ -36,13 +36,13 @@ const studies = (await getCollection('case-studies', (e) => !e.data.draft))
       <h2 class="section-title">Case Studies</h2>
       <ul class="studies">
         {studies.map(({ id, data }) => {
-          const t = data.teaser ?? { demo: data.hero.demo, ratio: data.hero.ratio };
+          const t = data.teaser ?? data.hero;
           return (
             <li class="study">
-              <div class="teaser"><Demo src={t.demo} ratio={t.ratio} maxWidth="100%" title={`${data.title} demo`} /></div>
+              <div class="teaser"><a class="teaser-link" href={href(id)} tabindex="-1" aria-hidden="true"><Media demo={t.demo} video={t.video} image={t.image} alt={t.alt} poster={t.poster} ratio={t.ratio} maxWidth="100%" title={`${data.title} demo`} /></a></div>
               <div class="copy">
                 <h3><a href={href(id)}>{data.title}</a></h3>
-                <p class="tagline">{data.tagline}</p>
+                <p class="tagline">{data.cardTagline ?? data.tagline}</p>
                 <p class="meta">{data.year} | {data.role} | {data.engagement}</p>
                 <p class="summary">{data.summary}</p>
                 <a class="more" href={href(id)}>Read more</a>
@@ -87,6 +87,7 @@ const studies = (await getCollection('case-studies', (e) => !e.data.draft))
   .cue.gone { opacity: 0; pointer-events: none; }
   @keyframes bob { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(5px); } }
   /* Case study rows: live demo on the left, story on the right */
+  .teaser-link { display: block; text-decoration: none; }
   .section-title { font-size: clamp(44px, 5.4vw, 88px); font-weight: 400; letter-spacing: -0.03em; margin-bottom: clamp(40px, 6vw, 96px); }
   .studies { list-style: none; padding: 0; margin: 0; display: grid; gap: clamp(72px, 9vw, 140px); }
   .study { display: grid; gap: 32px; align-items: center; }

@@ -1,6 +1,12 @@
 ---
 // Side-by-side columns that stack on phones. Put a <Col> around each column.
-interface Props { count?: 2 | 3 }
-const { count = 2 } = Astro.props;
+//   count:  2 or 3 equal columns
+//   widths: or set your own, e.g. "1fr 2fr" for a narrow text column beside wide media
+interface Props { count?: 2 | 3; widths?: string; align?: 'start' | 'center' }
+const { count = 2, widths, align = 'start' } = Astro.props;
 ---
-<div class:list={['cols', `c${count}`]}><slot /></div>
+<div class:list={['cols', `c${count}`, { custom: widths }]} style={widths ? `--w:${widths};align-items:${align}` : `align-items:${align}`}><slot /></div>
+
+<style>
+  @media (min-width: 760px) { .custom { grid-template-columns: var(--w) !important; } }
+</style>

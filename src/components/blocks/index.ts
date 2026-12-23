@@ -9,3 +9,5 @@ export { default as Demo } from './Demo.astro';
 export { default as DemoButton } from './DemoButton.astro';
 export { default as Decision } from './Decision.astro';
 export { default as Quote } from './Quote.astro';
+export { default as Video } from './Video.astro';
+export { default as LoopVideo } from './LoopVideo.astro';

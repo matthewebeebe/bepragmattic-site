@@ -2,7 +2,7 @@
 
 export const hero = {
   // Each item is one line of the headline (they wrap on small screens)
-  headline: ['I’m Matthew Beebe.', 'Product designer, educator, and writer for 25 years.'],
+  headline: ['I’m Matthew Beebe.', 'Product designer, educator, and writer for 25\u00a0years.'],
   sub: 'I turn real-world observation into strategy, then make it real.',
   pillars: [
     {

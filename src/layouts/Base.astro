@@ -72,7 +72,7 @@ const { title, description = 'Matthew Beebe — product designer, educator and w
   .menu-btn { display: none; }
 
   /* Phones: links fold into a menu; "Get in touch" stays out */
-  @media (max-width: 760px) {
+  @media (max-width: 760px), (orientation: landscape) and (max-height: 500px) {
     .site-header { padding-block: 16px; }
     .bar { gap: 12px; }
     .name { font-size: 17px; }

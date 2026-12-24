@@ -70,16 +70,16 @@ const first = quote.words[0];
 </script>
 
 <style>
-  .pm-quote { border-block: 1px solid var(--rule); padding-block: clamp(72px, 10vw, 120px); }
+  .pm-quote { border-block: 1px solid var(--rule); padding-block: clamp(72px, 10 * var(--vw), 120px); }
   .inner { display: grid; justify-items: center; }
-  .line { font-size: clamp(28px, 3.1vw, 46px); line-height: 1.3; letter-spacing: 0.005em; max-width: 13.6em; margin: 0; }
+  .line { font-size: clamp(28px, 3.1 * var(--vw), 46px); line-height: 1.3; letter-spacing: 0.005em; max-width: 13.6em; margin: 0; }
   .clause { display: block; }
   .word { white-space: nowrap; }
   /* Narrow screens: the rotating word gets its own line, so a long word never rewraps the sentence */
-  @media (max-width: 899px) { .word { display: block; } }
+  @media (max-width: 899px), (orientation: landscape) and (max-height: 500px) { .word { display: block; } }
   .clause + .clause { margin-top: 0.45em; }
   /* Wider screens: each clause on its own single line */
-  @media (min-width: 900px) {
+  @media (min-width: 900px) and (min-height: 501px) {
     .line { max-width: none; width: max-content; }
     .clause { white-space: nowrap; }
   }
@@ -89,8 +89,8 @@ const first = quote.words[0];
   .rot-inner { display: inline-block; transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease; }
   .rot-inner.out { transform: translateY(-0.6em); opacity: 0; }
   .rot-inner.pre { transform: translateY(0.6em); opacity: 0; transition: none; }
-  .cta { margin: clamp(48px, 7vw, 88px) 0 0; }
-  .cta .button { font-size: clamp(15px, 1.2vw, 17px); padding: 12px 28px; }
+  .cta { margin: clamp(48px, 7 * var(--vw), 88px) 0 0; }
+  .cta .button { font-size: clamp(15px, 1.2 * var(--vw), 17px); padding: 12px 28px; }
   @media (prefers-reduced-motion: reduce) {
     .rot-inner.out, .rot-inner.pre { transform: none; }
   }

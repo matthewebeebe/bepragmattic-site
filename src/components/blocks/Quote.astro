@@ -10,8 +10,8 @@ const { by } = Astro.props;
 </figure>
 
 <style>
-  .quote { margin: clamp(40px, 6vw, 72px) 0 0; }
-  blockquote { margin: 0; font-size: clamp(22px, 2.6vw, 32px); line-height: 1.35; letter-spacing: -0.01em; }
+  .quote { margin: clamp(40px, 6 * var(--vw), 72px) 0 0; }
+  blockquote { margin: 0; font-size: clamp(22px, 2.6 * var(--vw), 32px); line-height: 1.35; letter-spacing: -0.01em; }
   blockquote :global(p) { margin: 0; }
   figcaption { margin-top: 18px; font-size: 15px; opacity: 0.7; }
 </style>

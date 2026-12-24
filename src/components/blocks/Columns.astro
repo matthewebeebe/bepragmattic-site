@@ -9,6 +9,6 @@ const { count = 2, widths, align = 'start', rule = false } = Astro.props;
 <div class:list={['cols', `c${count}`, { custom: widths, rule }]} style={widths ? `--w:${widths};align-items:${align}` : `align-items:${align}`}><slot /></div>
 
 <style>
-  .rule { border-top: 1px solid var(--rule); padding-top: clamp(20px, 2.5vw, 28px); }
-  @media (min-width: 760px) { .custom { grid-template-columns: var(--w) !important; } }
+  .rule { border-top: 1px solid var(--rule); padding-top: clamp(20px, 2.5 * var(--vw), 28px); }
+  @media (min-width: 760px) and (min-height: 501px) { .custom { grid-template-columns: var(--w) !important; } }
 </style>

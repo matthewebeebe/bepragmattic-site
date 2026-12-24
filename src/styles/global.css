@@ -9,14 +9,21 @@
   --rule: color-mix(in srgb, currentColor 30%, transparent);
 
   --font: 'Inter', system-ui, -apple-system, sans-serif;
-  --gutter: clamp(20px, 6vw, 77px);
+  --gutter: clamp(20px, 6 * var(--vw), 77px);
   --wide: 1240px;        /* page width */
   --narrow: 720px;       /* reading width */
-  --band: clamp(56px, 8vw, 104px); /* space above and below each band */
+  --band: clamp(56px, 8 * var(--vw), 104px); /* space above and below each band */
+  --vw: 1vw;             /* sizes scale with this; phones in landscape pin it (below) */
+}
+
+/* Phones turned sideways keep their portrait sizes: type, spacing and
+   page width stay as they were, and the layout stays one column. */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root { --vw: 3.9px; --wide: 400px; --narrow: 400px; }
 }
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
-html { scroll-padding-top: 24px; scroll-behavior: smooth; }
+html { scroll-padding-top: 24px; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body {
   margin: 0;
@@ -57,12 +64,12 @@ p:last-child { margin-bottom: 0; }
 .inner.narrow { max-width: calc(var(--narrow) + 2 * var(--gutter)); }
 
 /* Section headings written as ## in a case study */
-.band h2 { font-size: clamp(24px, 2.4vw, 30px); margin-bottom: 0.8em; letter-spacing: -0.01em; }
+.band h2 { font-size: clamp(24px, 2.4 * var(--vw), 30px); margin-bottom: 0.8em; letter-spacing: -0.01em; }
 .band h3 { font-size: 17px; font-weight: 600; margin-bottom: 0.4em; }
 
 /* Columns */
-.cols { display: grid; gap: clamp(32px, 4vw, 64px); }
-@media (min-width: 760px) {
+.cols { display: grid; gap: clamp(32px, 4 * var(--vw), 64px); }
+@media (min-width: 760px) and (min-height: 501px) {
   .cols.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cols.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

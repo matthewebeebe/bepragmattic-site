@@ -12,6 +12,6 @@ const { demo } = Astro.props;
 </section>
 
 <style>
-  .lede :global(p) { font-size: clamp(20px, 2.1vw, 25px); line-height: 1.45; letter-spacing: -0.005em; }
+  .lede :global(p) { font-size: clamp(20px, 2.1 * var(--vw), 25px); line-height: 1.45; letter-spacing: -0.005em; }
   .after { margin-top: 32px; text-align: center; }
 </style>

@@ -96,6 +96,8 @@ const studies = (await getCollection('case-studies', (e) => !e.data.draft))
   @media (min-width: 900px) and (min-height: 501px) {
     .study { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: clamp(40px, 4 * var(--vw), 64px); }
   }
+  /* Sideways phones: teasers line up with the text below them */
+  @media (orientation: landscape) and (max-height: 500px) { .teaser :global(.demo), .teaser :global(.loop), .teaser :global(.img) { margin-left: 0; } }
   /* Headlines get a lighter underline than body links */
   .study h3 a { text-decoration-thickness: max(1px, 0.02em); text-underline-offset: 0.12em; }
   .study h3 a:hover { text-decoration-thickness: max(2px, 0.045em); }

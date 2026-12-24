@@ -16,10 +16,13 @@
   --vw: 1vw;             /* sizes scale with this; phones in landscape pin it (below) */
 }
 
-/* Phones turned sideways keep their portrait sizes: type, spacing and
-   page width stay as they were, and the layout stays one column. */
+/* Phones turned sideways keep their portrait sizes: type and spacing stay
+   as they were, the layout stays one column, and the text column gets a
+   little wider (about 65–70 characters a line). */
 @media (orientation: landscape) and (max-height: 500px) {
-  :root { --vw: 3.9px; --wide: 400px; --narrow: 400px; }
+  :root { --vw: 3.9px; --wide: 600px; --narrow: 600px; }
+  /* Demos, videos and images shrink to fit the short screen */
+  .demo, .loop, .img { max-width: min(var(--max, 100%), calc(85svh * (var(--ratio, 16 / 10)))) !important; }
 }
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }

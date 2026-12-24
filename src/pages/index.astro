@@ -91,7 +91,9 @@ const studies = (await getCollection('case-studies', (e) => !e.data.draft))
   .teaser-link { display: block; text-decoration: none; }
   .section-title { font-size: clamp(44px, 5.4 * var(--vw), 88px); font-weight: 400; letter-spacing: -0.03em; margin-bottom: clamp(40px, 6 * var(--vw), 96px); }
   .studies { list-style: none; padding: 0; margin: 0; display: grid; gap: clamp(40px, 4.5 * var(--vw), 72px); }
-  .study { display: grid; gap: 32px; align-items: center; }
+  /* the text starts level with the top of the teaser (the headline is nudged up so its letters, not its line box, meet that edge) */
+  .study { display: grid; gap: 32px; align-items: start; }
+  .study .copy h3 { margin-top: -0.14em; }
   /* A hairline between case studies, centered in the gap */
   .study + .study { border-top: 1px solid var(--rule); padding-top: clamp(40px, 4.5 * var(--vw), 72px); }
   @media (min-width: 900px) and (min-height: 501px) {

@@ -25,7 +25,6 @@ export const quote = {
   before: 'You know you have problems with',
   words: ['product', 'usability', 'design', 'engagement', 'retention', 'brand'],
   after: 'You’re not sure what to do about them.',
-  button: 'What problem are you trying to solve?',
 };
 
 // The hiring note after the case studies

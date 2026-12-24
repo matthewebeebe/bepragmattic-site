@@ -89,6 +89,7 @@ const first = quote.words[0];
   .rot-inner { display: inline-block; transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease; }
   .rot-inner.out { transform: translateY(-0.6em); opacity: 0; }
   .rot-inner.pre { transform: translateY(0.6em); opacity: 0; transition: none; }
+  @media (orientation: landscape) and (max-height: 500px) { .line { max-width: none; } }
   .cta { margin: clamp(48px, 7 * var(--vw), 88px) 0 0; }
   .cta .button { font-size: clamp(15px, 1.2 * var(--vw), 17px); padding: 12px 28px; }
   @media (prefers-reduced-motion: reduce) {

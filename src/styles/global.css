@@ -54,7 +54,8 @@ a:hover { text-decoration-thickness: var(--ul-heavy); }
 .quiet:hover { text-decoration-color: currentColor; text-decoration-thickness: var(--ul-light); }
 .button, .cue { text-decoration: none; }
 h1, h2, h3, h4 { font-weight: 400; margin: 0; line-height: 1.1; }
-p { margin: 0 0 1em; text-wrap: pretty; }
+p { margin: 0 0 1.5em; text-wrap: pretty; }
+p + h2 { margin-top: 1.25em; } /* a new heading gets a little extra room after a paragraph */
 h1, h2, h3, h4 { text-wrap: balance; }
 p:last-child { margin-bottom: 0; }
 

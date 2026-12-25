@@ -32,7 +32,7 @@ export const hiring = {
   lead: 'Hiring a Staff Designer?',
   body: 'I’ve spent 25 years shaping human-centered systems across product, interaction, brand, and content. I’m looking to join the right team full‑time. If you’re building something challenging and want research, interaction design, and strategy in one senior designer, let’s talk.',
   button: 'Get in touch',
-  email: 'mailto:matt@bepragmattic.com?subject=We%20need%20design%20help!',
+  email: 'mailto:matt@bepragmattic.com?subject=We%E2%80%99re%20building%20something%20challenging',
 };
 
 // The condensed resume at the bottom of the homepage.

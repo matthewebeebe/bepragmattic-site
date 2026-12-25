@@ -65,7 +65,7 @@ const facts = [
           {prev ? <a class="np-link np-prev" href={href(prev.slug)}><span>Previous</span><span class="t">{prev.title}</span></a> : <span class="np-prev" />}
           <div class="cta">
             <p>Have a 0→1 product that needs to get real?</p>
-            <a class="button" href={contact.booking}>Get in touch</a>
+            <a class="button" href={`mailto:${contact.email}`}>Get in touch</a>
           </div>
           {next ? <a class="np-link np-next end" href={href(next.slug)}><span>Next</span><span class="t">{next.title}</span></a> : <span class="np-next" />}
         </div>

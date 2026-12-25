@@ -9,6 +9,7 @@ export function href(slug: string) {
 }
 
 export const contact = {
+  // Not linked anywhere right now; kept for the consulting site
   booking: 'https://calendly.com/pragmattic/30-minute-pragmattic-design-consultation',
   email: 'matt@bepragmattic.com',
   linkedin: 'https://www.linkedin.com/in/matthewebeebe/',

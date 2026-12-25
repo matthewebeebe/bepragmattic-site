@@ -61,12 +61,12 @@ const facts = [
     <nav class="band dark next-prev" aria-label="More case studies">
       <div class="inner">
         <div class="np">
-          {prev ? <a class="np-link" href={href(prev.slug)}><span>Previous</span><span class="t">{prev.title}</span></a> : <span />}
+          {prev ? <a class="np-link np-prev" href={href(prev.slug)}><span>Previous</span><span class="t">{prev.title}</span></a> : <span class="np-prev" />}
           <div class="cta">
             <p>Have a 0→1 product that needs to get real?</p>
             <a class="button" href={contact.booking}>Get in touch</a>
           </div>
-          {next ? <a class="np-link end" href={href(next.slug)}><span>Next</span><span class="t">{next.title}</span></a> : <span />}
+          {next ? <a class="np-link np-next end" href={href(next.slug)}><span>Next</span><span class="t">{next.title}</span></a> : <span class="np-next" />}
         </div>
       </div>
     </nav>
@@ -113,12 +113,14 @@ const facts = [
   }
 
   /* Previous / next */
-  .np { display: grid; gap: 32px; align-items: center; text-align: center; }
-  @media (min-width: 760px) and (min-height: 501px) { .np { grid-template-columns: 1fr 1.4fr 1fr; } }
+  /* Small screens: Previous and Next side by side, with the call to action under them. Wide: all three in a row. */
+  .np { display: grid; gap: 48px 24px; align-items: start; text-align: center; grid-template-columns: 1fr 1fr; grid-template-areas: "prev next" "cta cta"; }
+  .np-prev { grid-area: prev; } .np-next { grid-area: next; } .np .cta { grid-area: cta; }
+  @media (min-width: 760px) and (min-height: 501px) { .np { gap: 32px; align-items: center; grid-template-columns: 1fr 1.4fr 1fr; grid-template-areas: "prev cta next"; } }
   .cta p { font-size: clamp(20px, 2 * var(--vw), 24px); margin-bottom: 18px; }
-  .np-link { text-decoration: none; font-size: 20px; display: grid; gap: 4px; }
+  .np-link { text-decoration: none; font-size: 20px; display: grid; gap: 4px; text-align: left; }
+  .np-link.end { text-align: right; }
   .np-link .t { text-decoration: underline; text-decoration-thickness: max(1px, 0.04em); text-underline-offset: 0.18em; transition: text-decoration-thickness 0.15s ease; }
   .np-link:hover .t { text-decoration-thickness: max(2px, 0.09em); }
   .np-link span:not(.t) { font-size: 13px; text-transform: uppercase; letter-spacing: 0.14em; opacity: 0.7; }
-  @media (min-width: 760px) and (min-height: 501px) { .np-link { text-align: left; } .np-link.end { text-align: right; } }
 </style>

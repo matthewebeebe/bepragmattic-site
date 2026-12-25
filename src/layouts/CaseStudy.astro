@@ -18,8 +18,9 @@ if (hero.demo) {
   previewUrl = new URL(hero.demo);
   previewUrl.searchParams.set('pill', '0');
   fullUrl = new URL(hero.demo);
-  ['mode', 'ink', 'look', 'pill', 'label', 'go'].forEach((k) => fullUrl!.searchParams.delete(k));
-  fullUrl.searchParams.set('bg', 'none');
+  // The full demo keeps the hero's backdrop (?look=...) when it has one; otherwise it is see-through
+  ['mode', 'ink', 'pill', 'label', 'go'].forEach((k) => fullUrl!.searchParams.delete(k));
+  if (!fullUrl.searchParams.has('look')) fullUrl.searchParams.set('bg', 'none');
 }
 
 const facts = [

@@ -1,0 +1,28 @@
+---
+// Keeps our own visits out of the analytics.
+//   Open the site once with ?track=off on each device and browser to stop counting it.
+//   ?track=on starts counting it again.
+// The choice is remembered in that browser. Must come before <Analytics />, which picks up webAnalyticsBeforeSend.
+---
+<script is:inline>
+  (function () {
+    var KEY = 'bp-no-track', off = false;
+    try {
+      var url = new URL(location.href), choice = url.searchParams.get('track');
+      off = localStorage.getItem(KEY) === '1';
+      if (choice === 'off' || choice === 'on') {
+        off = choice === 'off';
+        if (off) localStorage.setItem(KEY, '1'); else localStorage.removeItem(KEY);
+        // Tidy the address so the setting isn't shared by accident
+        url.searchParams.delete('track');
+        history.replaceState(null, '', url.pathname + url.search + url.hash);
+        addEventListener('load', function () {
+          setTimeout(function () { alert('Analytics is ' + choice + ' in this browser.'); }, 300);
+        });
+      }
+    } catch (e) {
+      if (/[?&]track=off\b/.test(location.search)) off = true;
+    }
+    window.webAnalyticsBeforeSend = function (event) { return off ? null : event; };
+  })();
+</script>

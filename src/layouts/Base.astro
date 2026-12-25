@@ -2,6 +2,7 @@
 // The frame around every page: header, footer, fonts and shared styles.
 import '../styles/global.css';
 import Analytics from '@vercel/analytics/astro';
+import OwnerOptOut from '../components/OwnerOptOut.astro';
 import TrackEvents from '../components/TrackEvents.astro';
 import { href, contact, preview } from '../lib/site';
 
@@ -20,6 +21,7 @@ const { title, description = 'Matthew Beebe — product designer, educator and w
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..600;1,14..32,400&display=swap" rel="stylesheet" />
   {!preview && <script is:inline src="https://matthewebeebe.github.io/demos/shared/hx-host.js" defer></script>}
+  {!preview && <OwnerOptOut />}
   {!preview && <Analytics />}
   {!preview && <TrackEvents />}
 </head>

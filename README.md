@@ -51,6 +51,8 @@ Leave a blank line after an opening tag and before a closing tag when there’s 
 Vercel Web Analytics counts visits and page views. Click events are defined in `src/components/TrackEvents.astro`.
 To see whether a link you sent was used, add `?ref=name` to it: `https://www.bepragmattic.com/compa/?ref=joby` logs a “Shared link” event for `joby`.
 
+To leave your own visits out, open the site once with `?track=off` in each browser you use (`?track=on` undoes it).
+
 ## Run it
 
 ```

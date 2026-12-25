@@ -12,7 +12,7 @@ const caseStudies = defineCollection({
     order: z.number(), // position on the homepage and in next/previous links
     year: z.string(),
     role: z.string(),
-    engagement: z.enum(['Full-time', 'Contract']),
+    engagement: z.enum(['Full-time', 'In-house', 'Contract']),
     team: z.string().optional(),
     scope: z.string().optional(),
     outcome: z.string().optional(),

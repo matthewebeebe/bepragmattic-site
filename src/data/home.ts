@@ -7,7 +7,7 @@ export const hero = {
   pillars: [
     {
       title: 'Research + Interaction',
-      body: 'I work across disciplines, but I go deep on design research and interaction design. I write clearly, and I do my best work alongside engineers and PMs.',
+      body: 'I work across design disciplines, but I go deep on research and interaction design. I write clearly, and I like working closely with engineers and PMs.',
     },
     {
       title: 'New-to-the-World',

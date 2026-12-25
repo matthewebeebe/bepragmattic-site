@@ -13,6 +13,7 @@
   "license": "ISC",
   "dependencies": {
     "@astrojs/mdx": "^8.2.1",
+    "@vercel/analytics": "^2.0.1",
     "astro": "^7.5.3"
   },
   "type": "module",

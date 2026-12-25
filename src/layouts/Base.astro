@@ -1,6 +1,8 @@
 ---
 // The frame around every page: header, footer, fonts and shared styles.
 import '../styles/global.css';
+import Analytics from '@vercel/analytics/astro';
+import TrackEvents from '../components/TrackEvents.astro';
 import { href, contact, preview } from '../lib/site';
 
 interface Props { title: string; description?: string }
@@ -12,12 +14,14 @@ const { title, description = 'Matthew Beebe — product designer, educator and w
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
-  <meta name="claude:search" content="A prototype rebuild of Matthew Beebe’s design portfolio site in code, with a homepage and two case studies. Readers scroll through warm gray and charcoal bands of project story, images and embedded interactive demos. A personal portfolio website." />
+  <meta name="claude:search" content="Matthew Beebe’s product design portfolio. Case studies including Numenor, Compa, Cohart, hiku, Rootstock and the Palm webOS calendar, with interactive demos, plus his experience and resume." />
   <meta name="description" content={description} />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..600;1,14..32,400&display=swap" rel="stylesheet" />
   {!preview && <script is:inline src="https://matthewebeebe.github.io/demos/shared/hx-host.js" defer></script>}
+  {!preview && <Analytics />}
+  {!preview && <TrackEvents />}
 </head>
 <body>
   <header class="site-header">

@@ -46,6 +46,11 @@ No imports needed — use these by name in any case study.
 
 Leave a blank line after an opening tag and before a closing tag when there’s Markdown inside.
 
+## Analytics
+
+Vercel Web Analytics counts visits and page views. Click events are defined in `src/components/TrackEvents.astro`.
+To see whether a link you sent was used, add `?ref=name` to it: `https://www.bepragmattic.com/compa/?ref=joby` logs a “Shared link” event for `joby`.
+
 ## Run it
 
 ```

@@ -34,3 +34,72 @@ export const hiring = {
   button: 'Get in touch',
   email: 'mailto:matt@bepragmattic.com?subject=We%20need%20design%20help!',
 };
+
+// The condensed resume at the bottom of the homepage.
+// To offer the full resume, put the PDF at public/Matthew-Beebe-Resume.pdf; the download button appears when that file exists.
+export const experience = {
+  title: 'Experience',
+  resumeFile: 'Matthew-Beebe-Resume.pdf',
+  resumeLabel: 'Download full resume',
+  roles: [
+    {
+      years: '2016–present',
+      org: 'Pragmattic Design Consulting',
+      role: 'Founder and Principal',
+      body: 'Strategic design partner to startup and SMB founders across brand strategy, product design, and copywriting. Clients include Numenor, Cohart, Compa, and Counterpace.',
+    },
+    {
+      years: 'From 2027',
+      org: 'San José State University',
+      role: 'Lecturer, MDes Experience Design',
+      body: 'Leading DSGN 210, the graduate Experience Design studio.',
+    },
+    {
+      years: '2021–2026',
+      org: 'California College of the Arts',
+      role: 'Adjunct Faculty, MDes Interaction Design',
+      body: 'Built the Foundations studio around my Observations to Insights method, and an AI tool that walks students through it.',
+    },
+    {
+      years: '2014–2016',
+      org: 'hiku',
+      role: 'Product and Design Lead',
+      body: 'Led product and design for the first connected kitchen device to market, a scan-and-speak grocery list.',
+    },
+    {
+      years: '2012–2014',
+      org: 'Tylr Mobile',
+      role: 'Head of Design and User Experience',
+      body: 'Founding team member, designing mobile productivity apps.',
+    },
+    {
+      years: '2011–2012',
+      org: 'Reputation.com',
+      role: 'Director of User Experience',
+      body: 'Built and led a multidisciplinary design team.',
+    },
+    {
+      years: '2009–2011',
+      org: 'RockMelt',
+      role: 'Principal Designer',
+      body: 'Tenth employee at a social web browser; led a team of interaction and visual designers.',
+    },
+    {
+      years: '2008–2009',
+      org: 'Palm',
+      role: 'Senior Interaction Designer',
+      body: 'Led Calendar and other core apps on the original webOS team through the 1.0 launch.',
+    },
+    {
+      years: '2001–2008',
+      org: 'IDEO',
+      role: 'Design Research, Strategy, and Interaction Design',
+      body: 'Clients included Microsoft, Kaiser Permanente, AT&T, and Fresh Express.',
+    },
+  ],
+  educationTitle: 'Education',
+  education: [
+    { years: '2001', org: 'Institute of Design, Illinois Institute of Technology', role: 'Master of Design' },
+    { years: '1997', org: 'University of Cincinnati', role: 'BS, Graphic Design' },
+  ],
+};

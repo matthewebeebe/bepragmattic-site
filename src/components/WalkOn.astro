@@ -1,0 +1,208 @@
+---
+// Matt walks in from the right edge of the window and stops on the line above the third point
+// (on phones: on the divider under the intro). He plays through once, then a quiet loop repeats.
+//
+// public/walk-on.mp4 holds two pictures stacked: him on top, his transparency (as gray) below.
+// WebGL puts them back together in the page's ink color, with grain.
+//
+// To take him off the homepage, delete <WalkOn /> from src/pages/index.astro.
+import { preview } from '../lib/site';
+---
+<script is:inline>
+  // Runs early so the room for him is there from the start. Data saver on: leave the page as it is.
+  if (!(navigator.connection && navigator.connection.saveData)) document.documentElement.classList.add('walk-on');
+</script>
+<canvas class="walker" role="img" aria-label="Matthew Beebe walks in, stops, and gestures to the headline" data-src={(preview ? './' : '/') + 'walk-on.mp4'}></canvas>
+
+<style>
+  .walker { display: none; }
+  :global(html.walk-on .pillars li:nth-child(3)) { position: relative; }
+  :global(html.walk-on) .walker {
+    --fig: min(33svh, 300px); /* how tall he is */
+    display: block; position: absolute; bottom: 100%; left: -15%; width: 130%;
+    height: calc(var(--fig) * 1.12); margin-bottom: -12px; pointer-events: none;
+  }
+  @media (max-width: 899px), (max-height: 500px) {
+    :global(html.walk-on .hero) { position: relative; padding-bottom: 120px; }
+    :global(html.walk-on) .walker { --fig: 170px; left: 0; width: 100%; bottom: 0; }
+  }
+</style>
+
+<script>
+  // Measured in the clip's own pixels and seconds
+  const VW = 900, VH = 676, FEET = 654, MARK = 240, TALL = 590;
+  const LOOP = 27.933, TURN = LOOP + 2.6;
+  const PATH = [839, 801, 756, 696, 640, 575, 505, 433, 357, 279, 251, 240]; // where he is, every 20 frames
+  // The quiet loop runs LOOP → TURN and back. He holds still at each end; uneven lengths (seconds) keep it from feeling mechanical.
+  const HOLDS = [2, 3, 2.5, 3.5, 2], PACE = 0.8;
+
+  const VERTEX = 'attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+  const FRAGMENT = `precision highp float;varying vec2 u;uniform sampler2D s;uniform float px;
+    const float paper=.8627;const vec3 ink=vec3(46.,44.,40.)/255.;
+    float al(vec2 q){float a=texture2D(s,vec2(q.x,.5+clamp(q.y,.003,.997)*.5)).r;return a<.02?0.:a;}
+    float pre(vec2 q,float a){return clamp(texture2D(s,vec2(q.x,clamp(q.y,.003,.997)*.5)).r-paper*(1.-a),0.,a);}
+    float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+    float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+    void main(){
+      float a=al(u);if(a==0.){gl_FragColor=vec4(0.);return;}
+      float L=pre(u,a)/a,sum=0.,w=0.; // lift local detail, so the face and folds hold up
+      for(int i=0;i<8;i++){float t=float(i)*.7854;vec2 q=u+vec2(cos(t)/900.,sin(t)/676.)*9.;float b=al(q);sum+=pre(q,b);w+=b;}
+      L+=.75*(L-sum/max(w,.01));
+      float k=1.-smoothstep(.10,.83,L); // darkness = how much ink
+      vec2 p=gl_FragCoord.xy/px;
+      float n=.6*noise(p*1.7)+.4*hash(floor(p*2.)); // grain
+      k=clamp(max(k+(n-.5)*.42*(1.-abs(2.*k-1.)*.55),.05),0.,1.)*a;
+      gl_FragColor=vec4(ink*k,k);
+    }`;
+
+  function start(cv: HTMLCanvasElement) {
+    const root = document.documentElement;
+    const hero = document.querySelector<HTMLElement>('.hero')!;
+    const li = document.querySelectorAll<HTMLElement>('.pillars li')[2];
+    const leave = () => { root.classList.remove('walk-on'); cv.remove(); }; // anything goes wrong: the page looks as it did without him
+    const gl = cv.getContext('webgl', { premultipliedAlpha: true, preserveDrawingBuffer: true });
+    if (!gl || !li) return leave();
+
+    const small = matchMedia('(max-width: 899px), (max-height: 500px)');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const place = () => (small.matches ? hero : li).prepend(cv);
+    place();
+    small.addEventListener('change', place);
+
+    // WebGL setup
+    const prog = gl.createProgram()!;
+    for (const [type, code] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) {
+      const sh = gl.createShader(type)!;
+      gl.shaderSource(sh, code); gl.compileShader(sh); gl.attachShader(prog, sh);
+    }
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return leave();
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'p');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    const uPx = gl.getUniformLocation(prog, 'px');
+
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
+
+    const at = (t: number) => {
+      const k = Math.max(0, Math.min(PATH.length - 1.001, t * 1.5)), i = Math.floor(k);
+      return PATH[i] + (PATH[i + 1] - PATH[i]) * (k - i);
+    };
+
+    // Layout: where he stops, and how far to slide the clip so he enters from the window's edge
+    let stop = 0, W = 0, H = 0, D = 1, extra = 0, from = 0;
+    const size = () => {
+      const vw = root.clientWidth, c = li.getBoundingClientRect(), left = small.matches ? 0 : c.left - c.width * 0.15;
+      cv.style.width = `${vw - left}px`;
+      cv.style.removeProperty('--fig');
+      if (small.matches) stop = vw / 2;
+      else {
+        // As far left as he can stand without his hand touching the headline
+        const lines = [...hero.querySelectorAll('h1 span')].flatMap((el) => {
+          const r = document.createRange(); r.selectNodeContents(el.firstChild ?? el); return [...r.getClientRects()];
+        });
+        const long = lines.reduce((a, b) => (b.right > a.right ? b : a));
+        const h = cv.clientHeight;
+        stop = Math.max(c.left + h * 0.2, long.right + h * 0.4) - left;
+        // No room beside the headline (very large windows): make him small enough to stand under its longest line
+        if (stop + left > c.right - h * 0.18) {
+          cv.style.setProperty('--fig', `${Math.max(120, (c.top - long.bottom) / 1.06)}px`);
+          stop = c.left + c.width * 0.68 - left;
+        }
+      }
+      const r = cv.getBoundingClientRect();
+      D = Math.min(devicePixelRatio || 1, 3); W = r.width; H = r.height;
+      cv.width = Math.round(W * D); cv.height = Math.round(H * D);
+      const need = (W - stop) / (H / 1.12 / TALL) + 50;
+      extra = Math.max(0, need - (PATH[0] - MARK));
+      from = 0; while (at(from) - MARK > need && from < 5) from += 0.05;
+    };
+
+    let ready = false;
+    const draw = () => {
+      gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      if (!ready || v.readyState < 2) return;
+      const s = H / 1.12 / TALL, slide = (extra * (at(v.currentTime) - MARK)) / (PATH[0] - MARK);
+      gl.uniform1f(uPx, D);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v);
+      gl.viewport(Math.round((stop + (slide - MARK) * s) * D), Math.round((12 - (VH - FEET) * s) * D), Math.round(VW * s * D), Math.round(VH * s * D));
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+
+    // Playback
+    let raf = 0, hold = 0, until = 0, past = false, begun = false, visible = false;
+    const stand = () => { v.addEventListener('seeked', draw, { once: true }); v.currentTime = LOOP; }; // just stand there
+    const go = () => v.play().catch((e) => {
+      if (e.name !== 'NotAllowedError') return; // paused on purpose
+      // The browser won't autoplay (low power mode): show him standing until the visitor taps or types
+      cancelAnimationFrame(raf); raf = 0; stand();
+      for (const type of ['pointerup', 'keydown']) addEventListener(type, () => { if (!raf) run(); }, { once: true });
+    });
+    const rest = (now: number) => { v.pause(); until = now + HOLDS[hold++ % HOLDS.length] * 1000; };
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      if (v.seeking) return;
+      if (until) { if (now < until) return; until = 0; if (!past) v.currentTime = LOOP; go(); return; }
+      draw();
+      const t = v.currentTime;
+      if (t < LOOP - 0.3) return;
+      if (v.ended || t > v.duration - 0.06) { past = false; return rest(now); }
+      if (!past && t >= TURN) { past = true; return rest(now); }
+      // Ease out of and into each hold
+      const gap = t < TURN ? Math.min(TURN - t, t < LOOP ? 9 : t - LOOP) : Math.min(v.duration - t, t - TURN);
+      const rate = Math.round(PACE * Math.min(1, 0.4 + gap * 1.5) * 10) / 10;
+      if (v.playbackRate !== rate) v.playbackRate = rate;
+    };
+    const run = () => { if (raf || !visible || document.hidden) return; raf = requestAnimationFrame(tick); if (!until) go(); };
+    const halt = () => { cancelAnimationFrame(raf); raf = 0; v.pause(); };
+
+    const begin = () => {
+      if (begun || !ready || !visible) return;
+      begun = true;
+      if (still) return stand();
+      setTimeout(() => { v.currentTime = from; run(); }, 400);
+    };
+
+    const fit = () => { size(); draw(); };
+    fit();
+    new ResizeObserver(fit).observe(li);
+    addEventListener('resize', fit);
+    document.fonts?.ready.then(fit);
+
+    // He starts once he's on screen, and stops working whenever he isn't
+    let first = true;
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting && (!first || e.intersectionRatio >= 0.6);
+      if (visible) first = false;
+      if (!visible) { if (begun) halt(); } else if (!begun) begin(); else if (!still) run();
+    }, { threshold: [0, 0.6] }).observe(cv);
+    document.addEventListener('visibilitychange', () => { if (!begun || still) return; if (document.hidden) halt(); else run(); });
+
+    // The video waits for the rest of the page, and on phones until the visitor scrolls to it
+    let asked = false;
+    const load = () => {
+      if (asked) return; asked = true;
+      fetch(cv.dataset.src!).then((r) => { if (!r.ok) throw r; return r.blob(); }).then((b) => {
+        v.addEventListener('loadeddata', () => { ready = true; begin(); }, { once: true });
+        v.addEventListener('error', leave, { once: true });
+        v.src = URL.createObjectURL(b); v.load();
+      }).catch(leave);
+    };
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); load(); } }, { rootMargin: small.matches ? '0px' : '300px 0px' });
+    const queue = () => near.observe(cv);
+    if (document.readyState === 'complete') queue();
+    else { addEventListener('load', queue, { once: true }); setTimeout(queue, 4000); }
+  }
+
+  const cv = document.querySelector<HTMLCanvasElement>('html.walk-on .walker');
+  if (cv) start(cv);
+</script>

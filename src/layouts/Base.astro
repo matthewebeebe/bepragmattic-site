@@ -5,11 +5,15 @@ import Analytics from '@vercel/analytics/astro';
 import OwnerOptOut from '../components/OwnerOptOut.astro';
 import TrackEvents from '../components/TrackEvents.astro';
 import { href, contact, preview } from '../lib/site';
-import { hero } from '../data/home';
+import { hero, experience } from '../data/home';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import FooterWalk from '../components/FooterWalk.astro';
 
 interface Props { title: string; description?: string; footerWalk?: boolean }
 const { title, description = hero.description, footerWalk = false } = Astro.props;
+// Shows only when the resume PDF is in public/, like the download button on the homepage
+const hasResume = existsSync(join(process.cwd(), 'public', experience.resumeFile));
 // What shows when someone shares a link: the page's title and description, plus public/images/share.jpg (1200 × 630)
 const shareUrl = new URL(Astro.url.pathname, Astro.site).href;
 const shareImage = new URL('/images/share.jpg', Astro.site).href;
@@ -47,6 +51,7 @@ const shareImage = new URL('/images/share.jpg', Astro.site).href;
       <nav id="site-nav" class="links" aria-label="Main">
         <a class="quiet" href={href('') + '#case-studies'}>Case Studies</a>
         <a class="quiet" href={href('') + '#experience'}>Experience</a>
+        {hasResume && <a class="quiet" href={(preview ? './' : '/') + experience.resumeFile} download aria-label="Resume, download PDF">Resume ↓</a>}
         <a class="quiet" href={contact.writing} target="_blank" rel="noopener">Writing ↗</a>
       </nav>
       <div class="actions">
@@ -93,8 +98,8 @@ const shareImage = new URL('/images/share.jpg', Astro.site).href;
   .actions { display: flex; align-items: center; gap: 8px; }
   .menu-btn { display: none; }
 
-  /* Phones: links fold into a menu; "Get in touch" stays out */
-  @media (max-width: 760px), (orientation: landscape) and (max-height: 500px) {
+  /* Phones and upright tablets: links fold into a menu; "Get in touch" stays out */
+  @media (max-width: 880px), (orientation: landscape) and (max-height: 500px) {
     .site-header { padding-block: 16px; }
     .bar { gap: 12px; }
     .name { font-size: 17px; }

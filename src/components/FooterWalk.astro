@@ -13,10 +13,17 @@ import { preview } from '../lib/site';
 <script>
   import { inkPrinter } from '../lib/ink';
 
-  // Measured in the clip's own pixels and seconds
+  // Measured in the clip's own pixels and seconds. The clip's left edge is 0; the walk runs on past both sides of it.
   const VW = 3888, VH = 216, FEET = 211.2, TALL = 185.6, MARK = 457;
-  const STOPS = 30.8, LEAVES = 36.9;
-  const PATH = [3818, 3780, 3738, 3702, 3668, 3629, 3588, 3551, 3518, 3479, 3437, 3401, 3368, 3329, 3287, 3251, 3217, 3179, 3137, 3101, 3067, 3028, 2987, 2950, 2917, 2878, 2836, 2800, 2767, 2728, 2686, 2650, 2616, 2578, 2536, 2500, 2466, 2427, 2386, 2349, 2316, 2277, 2235, 2199, 2166, 2127, 2085, 2049, 2015, 1977, 1935, 1899, 1865, 1826, 1785, 1748, 1715, 1676, 1634, 1598, 1565, 1526, 1484, 1448, 1414, 1376, 1334, 1298, 1264, 1225, 1184, 1147, 1114, 1075, 1033, 997, 964, 925, 883, 847, 813, 775, 733, 697, 663, 629, 595, 565, 539, 515, 492, 471, 459, 456, 455, 455, 455, 457, 457, 457, 459, 463, 464, 464, 462, 460, 460, 460, 461, 462, 459, 441, 416, 388, 354, 319, 282, 245, 206, 167, 128, 90, 48, 9, -29, -57]; // where he is, every 10 frames
+  const STOPS = 36.13, LEAVES = 42.23;
+  const PATH = [4419, 4381, 4339, 4303, 4269, 4230, 4189, 4152, 4119, 4080, 4038, 4002, 3969, 3930, 3888, 3852, 3818, 3780, 3738, 3702, 3668, 3629, 3588, 3551, 3518, 3479, 3437, 3401, 3368, 3329, 3287, 3251, 3217, 3179, 3137, 3101, 3067, 3028, 2987, 2950, 2917, 2878, 2836, 2800, 2767, 2728, 2686, 2650, 2616, 2578, 2536, 2500, 2466, 2427, 2386, 2349, 2316, 2277, 2235, 2199, 2166, 2127, 2085, 2049, 2015, 1977, 1935, 1899, 1865, 1826, 1785, 1748, 1715, 1676, 1634, 1598, 1565, 1526, 1484, 1448, 1414, 1376, 1334, 1298, 1264, 1225, 1184, 1147, 1114, 1075, 1033, 997, 964, 925, 883, 847, 813, 775, 733, 697, 663, 629, 595, 565, 539, 515, 492, 471, 459, 456, 455, 455, 455, 457, 457, 457, 459, 463, 464, 464, 462, 460, 460, 460, 461, 462, 459, 441, 416, 388, 354, 319, 282, 245, 206, 167, 128, 90, 48, 9, -29, -70, -114, -154, -192, -233, -277, -316, -355, -397, -440, -479, -518, -560, -603, -642, -681, -723, -766, -805, -844, -887, -929, -967, -1007, -1050, -1092, -1130, -1170, -1214, -1254, -1293, -1333, -1377, -1417, -1456, -1496, -1540, -1580, -1619, -1659, -1703, -1743, -1781, -1822, -1866, -1905, -1944, -1986, -2029, -2068, -2107, -2123]; // where he is, every 10 frames
+
+  // A video this wide wouldn't play on phones, so the ground is cut into three pieces, stacked in one frame: from, to, piece of the video
+  const GROUND: [number, number, number[]][] = [
+    [0, 3872, [8 / VW, 0, 3872 / VW, 0.5]],
+    [-2134, 0, [8 / VW, 0.5, 2134 / VW, 0.5]],
+    [3872, 4490, [2158 / VW, 0.5, 618 / VW, 0.5]],
+  ];
 
   function start(cv: HTMLCanvasElement) {
     const saver = (navigator as any).connection?.saveData;
@@ -47,7 +54,12 @@ import { preview } from '../lib/site';
       from = 0; while (at(from + 0.05) - MARK > need && from < STOPS) from += 0.05;
       if (raf) draw();
     };
-    const draw = () => { if (v.readyState >= 2) print.draw(v, D, (stop - MARK * s) * D, (2 - (VH - FEET) * s) * D, VW * s * D, VH * s * D); };
+    const draw = () => {
+      if (v.readyState < 2) return;
+      print.load(v, D);
+      const x = (c: number) => Math.round((stop + (c - MARK) * s) * D);
+      for (const [a, b, part] of GROUND) if (x(b) > 0 && x(a) < cv.width) print.place(x(a), (2 - (VH - FEET) * s) * D, x(b) - x(a), VH * s * D, part);
+    };
     const finish = () => { cancelAnimationFrame(raf); raf = 0; v.pause(); print.clear(); done = true; };
     const tick = () => {
       raf = requestAnimationFrame(tick);

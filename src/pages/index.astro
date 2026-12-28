@@ -5,7 +5,7 @@ import Base from '../layouts/Base.astro';
 import { href, contact, preview } from '../lib/site';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { hero, hiring, experience } from '../data/home';
+import { hero, rotatingLine, hiring, experience } from '../data/home';
 import Media from '../components/Media.astro';
 import RotatingQuote from '../components/RotatingQuote.astro';
 import WalkOn from '../components/WalkOn.astro';
@@ -36,7 +36,7 @@ const hasResume = existsSync(join(process.cwd(), 'public', experience.resumeFile
     </a>
   </section>
 
-  <RotatingQuote />
+  <RotatingQuote {...rotatingLine} />
 
   <section class="band light" id="case-studies">
     <div class="inner">

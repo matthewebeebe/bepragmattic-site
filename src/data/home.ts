@@ -22,8 +22,24 @@ export const hero = {
   ],
 };
 
-// The rotating quote under the hero. The first word is what shows without motion.
-export const quote = {
+// The rotating line between the hero and the case studies. The first phrase is what shows without motion.
+export const rotatingLine = {
+  lead: 'Hiring a Staff Designer?',
+  before: 'I can help you',
+  words: [
+    'figure out what to build',
+    'find the right problem',
+    'make complex things simple',
+    'invent new interaction patterns',
+    'design for emerging technologies',
+    'turn ideas into working products',
+  ],
+  hold: 2400, // milliseconds each phrase stays up; longer phrases need longer
+};
+
+// SAVED FOR LATER, not on the site now: the original version, for a page aimed at consulting clients.
+// To use it: <RotatingQuote {...consultingLine} />
+export const consultingLine = {
   before: 'You know you have problems with',
   words: ['product', 'usability', 'design', 'engagement', 'retention', 'brand'],
   after: 'You’re not sure what to do about them.',

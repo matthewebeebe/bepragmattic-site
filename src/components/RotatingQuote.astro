@@ -1,26 +1,28 @@
 ---
-// "You know you have problems with ___." The word cycles; the period glides with it.
-import { quote } from '../data/home';
-import { contact } from '../lib/site';
-const first = quote.words[0];
+// A sentence that ends in a changing word or phrase; the period glides with it.
+// lead: an optional line above. after: an optional line below. The words live in src/data/home.ts.
+interface Props { lead?: string; before: string; words: string[]; after?: string; hold?: number }
+const { lead, before, words, after, hold = 1900 } = Astro.props;
+const phrases = words.some((w) => w.length > 16); // too long for one line on a phone, so they may wrap there
 ---
-<section class="pm-quote">
+<section class:list={['pm-quote', { phrases }]}>
   <div class="inner">
     <p class="line">
-      <span class="clause">{quote.before} <span class="word"><span class="rot"><span class="rot-inner">{first}</span></span><b>.</b></span></span>
-      <span class="clause">{quote.after}</span>
+      {lead && <span class="clause">{lead}</span>}
+      <span class="clause">{before} <span class="word"><span class="rot"><span class="rot-inner">{words[0]}</span></span><b>.</b></span></span>
+      {after && <span class="clause">{after}</span>}
     </p>
   </div>
 </section>
 
-<script define:vars={{ words: quote.words }}>
+<script define:vars={{ words, hold }}>
   {
     const el = document.querySelector('.pm-quote');
     const rot = el?.querySelector('.rot');
     const inner = el?.querySelector('.rot-inner');
     if (el && rot && inner) {
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const HOLD = 1900, OUT = 400; // how long each word sits; how fast it swaps
+      const HOLD = hold, OUT = 400; // how long each word sits; how fast it swaps
       let i = 0, timer = null, running = false;
       el.classList.add('js');
       const widthOf = (t) => {
@@ -36,10 +38,11 @@ const first = quote.words[0];
         rot.style.transition = 'none';
         let max = 0, tall = 0;
         for (const w of words) {
-          rot.style.width = widthOf(w) + 'px';
+          rot.style.width = widthOf(w) + 'px'; inner.textContent = w;
           const r = line.getBoundingClientRect();
           max = Math.max(max, r.width); tall = Math.max(tall, r.height);
         }
+        inner.textContent = words[i];
         line.style.minWidth = Math.ceil(max) + 'px';
         line.style.minHeight = Math.ceil(tall) + 'px'; // never pushes the page around
         rot.style.width = widthOf(words[i]) + 'px';
@@ -75,7 +78,13 @@ const first = quote.words[0];
   .clause { display: block; }
   .word { white-space: nowrap; }
   /* Narrow screens: the rotating word gets its own line, so a long word never rewraps the sentence */
-  @media (max-width: 899px), (orientation: landscape) and (max-height: 500px) { .word { display: block; } }
+  @media (max-width: 899px), (orientation: landscape) and (max-height: 500px) { .word { display: block; }
+    /* Phrases wrap instead, and bring their own period */
+    .phrases .rot { display: block; width: 100% !important; white-space: normal; }
+    .phrases .rot-inner { display: block; }
+    .phrases .rot-inner::after { content: "."; }
+    .phrases .word b { display: none; }
+  }
   .clause + .clause { margin-top: 0.45em; }
   /* Wider screens: each clause on its own single line */
   @media (min-width: 900px) and (min-height: 501px) {

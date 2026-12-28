@@ -1,0 +1,248 @@
+---
+// A dark box that walks through screenshots, marking one issue at a time in red
+// beside a list. Plays by itself; pointing at a list item jumps there and holds.
+// On small screens only the current item shows: swipe the screenshot to step, tap to pause.
+//   title:  the headline in the box
+//   size:   [width, height] of the screenshots, in pixels (all the same size)
+//   steps:  one entry per beat, in order:
+//     text   what the list says
+//     sub    true nests it under the issue above
+//     more   true makes this a second screen for the issue above (no text)
+//     src, alt  the screenshot
+//     box    red highlight: [left, top, right, bottom] in image pixels
+//     art    instead of a box, darken everything except these rectangles
+//     hold   how long it stays, in milliseconds
+import { preview } from '../../lib/site';
+type Rect = [number, number, number, number];
+interface Step { text?: string; sub?: boolean; more?: boolean; src: string; alt?: string; box?: Rect; art?: Rect[]; hold?: number }
+interface Props { title: string; steps: Step[]; size?: [number, number] }
+const { title, steps, size = [1502, 1108] } = Astro.props;
+const [W, H] = size;
+
+// A slightly uneven, hand-drawn box
+const rough = ([l, t, r, b]: Rect, n: number) => {
+  const j = (k: number) => Math.round(Math.sin(n * 7.3 + k * 2.9) * 50) / 10;
+  const m = (a: number, c: number) => (a + c) / 2;
+  return `M${l + j(1)} ${t + 14} Q${l + j(2)} ${t + j(3)} ${l + 16} ${t + j(4)} Q${m(l, r)} ${t + j(5) - 4} ${r - 14} ${t + j(6)} Q${r + j(7)} ${t} ${r + j(8)} ${t + 14} Q${r + j(9) + 3} ${m(t, b)} ${r + j(10)} ${b - 12} Q${r} ${b + j(11)} ${r - 14} ${b + j(12)} Q${m(l, r)} ${b + j(13) + 4} ${l + 14} ${b + j(14)} Q${l} ${b} ${l + j(15)} ${b - 12} Q${l + j(16) - 3} ${m(t, b)} ${l + j(17) + 3} ${t - 10}`;
+};
+const veil = (art: Rect[]) =>
+  `M-20-20H${W + 20}V${H + 20}H-20Z` + art.map(([l, t, r, b]) => `M${l} ${t}H${r}V${b}H${l}Z`).join('');
+
+const shots = [...new Map([...steps].reverse().map((s) => [s.src, s])).values()].reverse()
+  .map((s) => ({ src: s.src, alt: steps.find((q) => q.src === s.src && q.alt)?.alt ?? '' }));
+const issues: { text?: string; i: number; subs: { text?: string; i: number }[] }[] = [];
+steps.forEach((s, i) => {
+  if (s.more) return;
+  if (s.sub) issues[issues.length - 1].subs.push({ text: s.text, i });
+  else issues.push({ text: s.text, i, subs: [] });
+});
+const data = steps.map(({ sub, more, src, hold = 2000 }) => ({ sub: !!sub, more: !!more, src, hold }));
+---
+<div class="walk" data-steps={JSON.stringify(data)}>
+  <h3 class="head">{title}</h3>
+  <div class="stage" style={`aspect-ratio:${W}/${H}`}>
+    {preview ? <p class="stand-in">Screenshots from the current site</p> : shots.map((s, i) => (
+      <img class:list={{ on: i === 0 }} data-src={s.src} src={s.src} alt={s.alt} width={W} height={H} loading="lazy" draggable="false" />
+    ))}
+    {steps.map((s, i) => (
+      <svg class:list={['mark', { fade: s.art }]} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+        {s.art && <path class="veil" d={veil(s.art)} />}
+        {s.box && <path class="box" pathLength="1" d={rough(s.box, i + 1)} />}
+      </svg>
+    ))}
+    <span class="chip">Paused</span>
+  </div>
+  <div class="side">
+    <ol>
+      {issues.map((q, n) => (
+        <li class:list={{ at: n === 0 }}>
+          <button type="button" data-i={q.i}><b>{n + 1}</b><span class="t"><span>{q.text}</span></span></button>
+          {q.subs.length > 0 && (
+            <ul>{q.subs.map((s) => <li><button type="button" data-i={s.i}><span class="t"><span>{s.text}</span></span></button></li>)}</ul>
+          )}
+        </li>
+      ))}
+    </ol>
+    <svg class="pen" aria-hidden="true"></svg>
+  </div>
+</div>
+
+<style>
+  .walk {
+    --mute: #aba89f; --red: #e02d1b; --pen: #ff5c48;
+    display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px clamp(28px, 3.4 * var(--vw), 44px);
+    padding: clamp(24px, 3.2 * var(--vw), 44px); border-radius: 8px; background: var(--charcoal); color: var(--on-dark);
+  }
+  .walk .head { grid-column: 1 / -1; font-size: clamp(24px, 2.4 * var(--vw), 30px); font-weight: 400; line-height: 1.15; letter-spacing: -0.01em; margin: 0 0 6px; }
+
+  .stage { position: relative; grid-column: 2; grid-row: 2; align-self: start; width: 100%; border-radius: 6px; overflow: hidden; background: #fff; }
+  .stage img, .mark { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.45s; }
+  .stage img.on, .mark.on { opacity: 1; }
+  .mark { pointer-events: none; overflow: visible; transition-duration: 0.25s; }
+  .mark.fade { transition-duration: 0.9s; }
+  .box { fill: none; stroke: var(--red); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .on .box { stroke-dashoffset: 0; transition: stroke-dashoffset 0.6s ease-out; }
+  .veil { fill: #45443f; fill-opacity: 0.93; fill-rule: evenodd; }
+  .chip { position: absolute; right: 10px; bottom: 10px; padding: 4px 12px; border-radius: 99px; background: var(--charcoal); font-size: 13px; opacity: 0; transition: opacity 0.2s; }
+  .paused .chip { opacity: 1; }
+  .stand-in { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; color: var(--ink); font-size: 13px; }
+
+  .side { position: relative; grid-column: 1; grid-row: 2; }
+  ol, ul { list-style: none; margin: 0; padding: 0; }
+  ol > li { border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); padding: 10px 0; }
+  ol > li:last-child { padding-bottom: 0; }
+  button {
+    display: grid; grid-template-columns: 26px 1fr; width: 100%; padding: 8px 0; border: 0; background: none;
+    color: var(--mute); font: inherit; line-height: 1.45; text-align: left; cursor: pointer; transition: color 0.3s;
+  }
+  button:hover, button.now { color: var(--on-dark); }
+  b { font-weight: 600; }
+  .now b { color: var(--pen); }
+  .t { text-wrap: balance; }
+  ul { padding-left: 26px; }
+  ul li { padding: 0; border: 0; }
+  ul button { grid-template-columns: 1fr; font-size: 15px; padding: 5px 0; }
+  .pen { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .pen :global(path) { fill: none; stroke: var(--pen); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: walk-draw 0.45s ease-out forwards; }
+  @keyframes walk-draw { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { .pen :global(path) { stroke-dashoffset: 0; } }
+
+  /* Small screens: the box shrinks to the screenshot plus the one item being marked */
+  @media (max-width: 960px) {
+    .walk { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 20px 16px 14px; }
+    .walk .head { margin: 0; }
+    .stage, .side { grid-column: 1; grid-row: auto; }
+    .stage { touch-action: pan-y; }
+    .box { stroke-width: 11; }
+    .side { min-height: 72px; }
+    ol > li { border: 0; padding: 0; }
+    ol > li:not(.at), ul li:not(.at) { display: none; }
+    button { padding: 4px 0; }
+    ul button { padding: 2px 0 6px; font-size: 16px; }
+  }
+  /* Phones turned sideways: keep the whole screenshot in view */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .stage { max-width: calc(62svh * 1.355); margin-inline: auto; }
+  }
+</style>
+
+<script>
+  const CLEAN = 800; // ms a new screen is shown by itself before it is marked
+  interface Step { sub: boolean; more: boolean; src: string; hold: number }
+
+  document.querySelectorAll<HTMLElement>('.walk').forEach((root) => {
+    const steps: Step[] = JSON.parse(root.dataset.steps!);
+    const stage = root.querySelector<HTMLElement>('.stage')!;
+    const list = root.querySelector<HTMLElement>('ol')!;
+    const penEl = root.querySelector<SVGElement>('.pen')!;
+    const imgs = [...stage.querySelectorAll('img')];
+    const marks = [...stage.querySelectorAll('.mark')];
+    const btns = [...list.querySelectorAll('button')];
+    const at = (b: HTMLElement) => Number(b.dataset.i);
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    // the list item a step belongs to, and the numbered issue above it
+    const owner = (i: number) => (steps[i].more ? i - 1 : i);
+    const parent = (i: number) => { while (steps[i].sub || steps[i].more) i--; return i; };
+
+    let cur = 0, playing = false, held = false, under = -1;
+    let timer = 0, enter = 0;
+
+    // One hand-drawn underline that moves down the list, a stroke per line of text
+    function pen(i: number, again = false) {
+      if (i >= 0) i = owner(i);
+      if (i === under && !again) return;
+      under = i;
+      const o = penEl.getBoundingClientRect();
+      const text = btns.find((b) => at(b) === i)?.querySelector('.t > span');
+      penEl.innerHTML = text ? [...text.getClientRects()].map((r, k) => {
+        const x = r.left - o.left - 2, y = r.bottom - o.top + 1, w = r.width + 5;
+        const j = (c: number) => Math.sin(i * 5.1 + k * 3.7 + c * 2.3) * 1.8;
+        return `<path pathLength="1" style="animation-delay:${again ? -1 : k * 0.35}s" d="M${x} ${y + j(1)} Q${x + w * 0.3} ${y + j(2) - 1.5} ${x + w * 0.55} ${y + j(3)} T${x + w} ${y + j(4) - 1}"/>`;
+      }).join('') : '';
+    }
+
+    // Sub-points in a row on the same screen pile up. Pointing at an issue marks all of its sub-points on that screen.
+    const lit = (k: number, i: number) => k === i
+      || (held && !steps[i].sub && steps[k].sub && parent(k) === i && steps[k].src === steps[i].src)
+      || (steps[k].sub && steps[i].sub && k < i && steps.slice(k, i).every((q) => q.src === steps[i].src));
+
+    function draw(i: number) {
+      marks.forEach((m, k) => m.classList.toggle('on', lit(k, i)));
+      btns.forEach((b) => {
+        b.classList.toggle('now', at(b) === owner(i) || at(b) === parent(i));
+        b.toggleAttribute('aria-current', at(b) === owner(i));
+      });
+      pen(i);
+    }
+
+    // Show the screen by itself, then its mark and list item together, then move on
+    function show(i: number, quick = false) {
+      clearTimeout(timer);
+      root.classList.remove('paused');
+      const fresh = steps[i].src !== steps[cur].src || i === 0;
+      cur = i;
+      btns.forEach((b) => b.parentElement!.classList.toggle('at', at(b) === owner(i) || at(b) === parent(i)));
+      imgs.forEach((m) => m.classList.toggle('on', m.dataset.src === steps[i].src));
+      if (fresh) {
+        marks.forEach((m) => m.classList.remove('on'));
+        if (!steps[i].more) {
+          btns.forEach((b) => b.classList.toggle('now', steps[i].sub && at(b) === parent(i)));
+          pen(-1);
+        }
+      }
+      timer = window.setTimeout(() => {
+        draw(i);
+        if (playing) timer = window.setTimeout(next, steps[i].hold);
+      }, fresh && !quick ? CLEAN : 0);
+    }
+    const next = () => show((cur + 1) % steps.length);
+
+    // Pointing at an item jumps there and holds; leaving the list carries on from that spot
+    const hold = (i: number) => {
+      clearTimeout(enter);
+      enter = window.setTimeout(() => { if (held && cur === i) return; held = true; playing = false; show(i, true); }, 60);
+    };
+    const release = () => {
+      clearTimeout(enter);
+      if (!held) return;
+      held = false;
+      if (calm.matches) return;
+      playing = true; clearTimeout(timer); timer = window.setTimeout(next, 900);
+    };
+    btns.forEach((b) => {
+      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hold(at(b)); });
+      b.addEventListener('focus', () => { if (b.matches(':focus-visible')) hold(at(b)); });
+      b.addEventListener('click', () => { if (held) return; playing = !calm.matches; show(at(b), true); });
+    });
+    list.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') release(); });
+    list.addEventListener('focusout', (e) => { if (!list.contains(e.relatedTarget as Node) && !list.matches(':hover')) release(); });
+
+    // Touch: swipe the screenshot to step, tap it to pause or carry on
+    let from: { x: number; y: number } | null = null;
+    stage.addEventListener('pointerdown', (e) => { from = e.pointerType === 'mouse' ? null : { x: e.clientX, y: e.clientY }; });
+    stage.addEventListener('pointercancel', () => { from = null; });
+    stage.addEventListener('pointerup', (e) => {
+      if (!from) return;
+      const dx = e.clientX - from.x, dy = e.clientY - from.y;
+      from = null;
+      if (Math.abs(dx) > 35) { playing = !calm.matches; show((cur + (dx < 0 ? 1 : -1) + steps.length) % steps.length, true); }
+      else if (Math.abs(dy) < 10) {
+        if (root.classList.contains('paused')) { playing = true; next(); }
+        else { playing = false; clearTimeout(timer); draw(cur); root.classList.add('paused'); }
+      }
+    });
+
+    addEventListener('resize', () => pen(under, true));
+    document.fonts?.ready.then(() => pen(under, true));
+
+    // Start once the box is on screen; stay still for people who ask for less motion
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      if (held) return;
+      playing = !calm.matches;
+      show(0);
+    }, { threshold: 0.35 });
+    io.observe(stage);
+  });
+</script>

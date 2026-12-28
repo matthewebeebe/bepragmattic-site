@@ -38,6 +38,7 @@ No imports needed — use these by name in any case study.
 </Columns>
 
 <Gallery cols={1–3} stagger images={[{ src: "…", caption: "…" }]} />
+<Walkthrough title="…" steps={[{ text: "…", src: "…", box: [left, top, right, bottom] }]} />
 <Demo src="…" ratio="16 / 10" maxWidth="830px" />
 <DemoButton href="…" label="Open the demo" />
 <Decision title="…">Problem, then **what you did**.</Decision>

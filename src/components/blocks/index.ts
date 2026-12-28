@@ -11,3 +11,4 @@ export { default as Decision } from './Decision.astro';
 export { default as Quote } from './Quote.astro';
 export { default as Video } from './Video.astro';
 export { default as LoopVideo } from './LoopVideo.astro';
+export { default as Walkthrough } from './Walkthrough.astro';

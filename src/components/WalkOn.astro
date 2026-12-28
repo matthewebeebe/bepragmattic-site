@@ -30,11 +30,13 @@ import { preview } from '../lib/site';
 
 <script>
   // Measured in the clip's own pixels and seconds
-  const VW = 900, VH = 676, FEET = 654, MARK = 240, TALL = 590;
-  const LOOP = 27.933, TURN = LOOP + 2.6;
-  const PATH = [839, 801, 756, 696, 640, 575, 505, 433, 357, 279, 251, 240]; // where he is, every 20 frames
+  const VW = 1440, VH = 676, FEET = 654, MARK = 240, TALL = 590;
+  const STAND = 13.77, LOOP = 35.033, TURN = LOOP + 2.6;
+  const PATH = [1333, 1307, 1271, 1241, 1211, 1174, 1145, 1108, 1074, 1041, 1001, 970, 929, 892, 857, 812, 777, 733, 691, 651, 598, 555, 501, 443, 399, 332, 281, 271]; // where he is, every 15 frames
+  const END = PATH[PATH.length - 1];
+  // The clip has more steps than any one window needs; he joins it just out of sight, so every step he takes is a real one.
   // The quiet loop runs LOOP → TURN and back. He holds still at each end; uneven lengths (seconds) keep it from feeling mechanical.
-  const HOLDS = [2, 3, 2.5, 3.5, 2], PACE = 0.8;
+  const HOLDS = [2, 3, 2.5, 3.5, 2], PACE = 0.8, STRIDE = 1.25; // speed of the quiet loop, and of the walk
 
   const VERTEX = 'attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
   const FRAGMENT = `precision highp float;varying vec2 u;uniform sampler2D s;uniform float px;
@@ -94,7 +96,7 @@ import { preview } from '../lib/site';
     v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
 
     const at = (t: number) => {
-      const k = Math.max(0, Math.min(PATH.length - 1.001, t * 1.5)), i = Math.floor(k);
+      const k = Math.max(0, Math.min(PATH.length - 1.001, t * 2)), i = Math.floor(k);
       return PATH[i] + (PATH[i + 1] - PATH[i]) * (k - i);
     };
 
@@ -123,15 +125,15 @@ import { preview } from '../lib/site';
       D = Math.min(devicePixelRatio || 1, 3); W = r.width; H = r.height;
       cv.width = Math.round(W * D); cv.height = Math.round(H * D);
       const need = (W - stop) / (H / 1.12 / TALL) + 50;
-      extra = Math.max(0, need - (PATH[0] - MARK));
-      from = 0; while (at(from) - MARK > need && from < 5) from += 0.05;
+      extra = Math.max(0, need - (PATH[0] - MARK)); // only on very wide windows
+      from = 0; while (at(from + 0.05) - MARK > need && from < STAND) from += 0.05;
     };
 
     let ready = false;
     const draw = () => {
       gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       if (!ready || v.readyState < 2) return;
-      const s = H / 1.12 / TALL, slide = (extra * (at(v.currentTime) - MARK)) / (PATH[0] - MARK);
+      const s = H / 1.12 / TALL, slide = (extra * (at(v.currentTime) - END)) / (PATH[0] - END);
       gl.uniform1f(uPx, D);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v);
       gl.viewport(Math.round((stop + (slide - MARK) * s) * D), Math.round((12 - (VH - FEET) * s) * D), Math.round(VW * s * D), Math.round(VH * s * D));
@@ -154,7 +156,11 @@ import { preview } from '../lib/site';
       if (until) { if (now < until) return; until = 0; if (!past) v.currentTime = LOOP; go(); return; }
       draw();
       const t = v.currentTime;
-      if (t < LOOP - 0.3) return;
+      if (t < LOOP - 0.3) {
+        const rate = Math.round(Math.max(1, Math.min(STRIDE, 1 + (STAND - 0.4 - t) * 0.25)) * 20) / 20;
+        if (v.playbackRate !== rate) v.playbackRate = rate;
+        return;
+      }
       if (v.ended || t > v.duration - 0.06) { past = false; return rest(now); }
       if (!past && t >= TURN) { past = true; return rest(now); }
       // Ease out of and into each hold

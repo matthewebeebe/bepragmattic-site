@@ -6,6 +6,11 @@
 interface Props { tone?: 'light' | 'dark' | 'charcoal'; width?: 'wide' | 'narrow'; center?: boolean; id?: string }
 const { tone = 'light', width = 'narrow', center = false, id } = Astro.props;
 ---
-<section class:list={['band', tone]} id={id}>
+<section class:list={['band', 'cs', tone]} id={id}>
   <div class:list={['inner', width, { center }]}><slot /></div>
 </section>
+
+<style is:global>
+  /* Two light sections in a row look like one, so they share the space between them */
+  .cs.light + .cs.light { padding-top: 0; }
+</style>

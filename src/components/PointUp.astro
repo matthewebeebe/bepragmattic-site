@@ -1,0 +1,89 @@
+---
+// Matt pops up from behind the line above Experience and points at the Get in touch button.
+// Same treatment as WalkOn.astro. To take him off, delete <PointUp /> from src/pages/index.astro.
+import { preview } from '../lib/site';
+---
+<script is:inline>
+  // Runs early so the room for him is there from the start. Data saver on: leave the page as it is.
+  if (!(navigator.connection && navigator.connection.saveData)) document.documentElement.classList.add('point-up');
+</script>
+<canvas class="pointer" role="img" aria-label="Matthew Beebe raises his eyebrows and points up at the Get in touch button" data-src={(preview ? './' : '/') + 'point-up.mp4'}></canvas>
+
+<style>
+  .pointer { display: none; }
+  :global(html.point-up .hiring) { padding-bottom: 0; }
+  :global(html.point-up) .pointer {
+    --h: clamp(290px, 28vw, 400px);
+    display: block; height: var(--h); width: calc(var(--h) * 0.95); pointer-events: none;
+    /* his fingertip, not his middle, sits under the center of the button */
+    margin: -16px 0 0 calc(50% - var(--h) * 0.425);
+  }
+</style>
+
+<script>
+  import { inkPrinter } from '../lib/ink';
+
+  // Seconds. The clip plays through once, then repeats from LOOP, just before he points the second time.
+  const LOOP = 15.3;
+  const HOLDS = [2, 4, 3]; // he holds still this long before going again; uneven, so it doesn't feel mechanical
+  const POINTING = 2.3;    // a frame where he's pointing, for people who prefer no motion
+
+  function start(cv: HTMLCanvasElement) {
+    const leave = () => { document.documentElement.classList.remove('point-up'); cv.remove(); };
+    const print = inkPrinter(cv, 684, 720);
+    if (!print) return leave();
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
+
+    let ready = false, visible = false, raf = 0, until = 0, hold = 0, D = 1;
+    const draw = () => { if (ready && v.readyState >= 2) print.draw(v, D, 0, 0, cv.width, cv.height); };
+    const size = () => {
+      D = Math.min(devicePixelRatio || 1, 3);
+      cv.width = Math.round(cv.clientWidth * D); cv.height = Math.round(cv.clientHeight * D);
+      draw();
+    };
+    const pose = () => { v.addEventListener('seeked', draw, { once: true }); v.currentTime = POINTING; };
+    const go = () => v.play().catch((e) => {
+      if (e.name !== 'NotAllowedError') return; // paused on purpose
+      cancelAnimationFrame(raf); raf = 0; pose(); // the browser won't autoplay: show him pointing until the visitor taps or types
+      for (const type of ['pointerup', 'keydown']) addEventListener(type, run, { once: true });
+    });
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      if (v.seeking) return;
+      if (until) { if (now < until) return; until = 0; v.currentTime = LOOP; go(); return; }
+      draw();
+      if (v.ended) until = now + HOLDS[hold++ % HOLDS.length] * 1000;
+    };
+    const run = () => {
+      if (raf || !ready || !visible || document.hidden) return;
+      if (still) return pose();
+      raf = requestAnimationFrame(tick); if (!until) go();
+    };
+    const halt = () => { cancelAnimationFrame(raf); raf = 0; v.pause(); };
+
+    size();
+    new ResizeObserver(size).observe(cv);
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting && (raf !== 0 || e.intersectionRatio >= 0.4);
+      if (visible) run(); else halt();
+    }, { threshold: [0, 0.4] }).observe(cv);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) halt(); else run(); });
+
+    // Download only once the visitor is getting close
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      near.disconnect();
+      fetch(cv.dataset.src!).then((r) => { if (!r.ok) throw r; return r.blob(); }).then((b) => {
+        v.addEventListener('loadeddata', () => { ready = true; run(); }, { once: true });
+        v.addEventListener('error', leave, { once: true });
+        v.src = URL.createObjectURL(b); v.load();
+      }).catch(leave);
+    }, { rootMargin: '600px 0px' });
+    near.observe(cv);
+  }
+
+  const cv = document.querySelector<HTMLCanvasElement>('html.point-up .pointer');
+  if (cv) start(cv);
+</script>

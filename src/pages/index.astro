@@ -9,6 +9,7 @@ import { hero, hiring, experience } from '../data/home';
 import Media from '../components/Media.astro';
 import RotatingQuote from '../components/RotatingQuote.astro';
 import WalkOn from '../components/WalkOn.astro';
+import PointUp from '../components/PointUp.astro';
 
 const studies = (await getCollection('case-studies', (e) => !e.data.draft))
   .sort((a, b) => a.data.order - b.data.order);
@@ -66,6 +67,7 @@ const hasResume = existsSync(join(process.cwd(), 'public', experience.resumeFile
         <p><strong>{hiring.lead}</strong> {hiring.body}</p>
         <p class="center"><a class="button solid" href={hiring.email}>{hiring.button}</a></p>
       </div>
+      <PointUp />
     </div>
   </section>
 

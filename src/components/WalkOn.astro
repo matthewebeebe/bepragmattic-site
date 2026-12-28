@@ -3,7 +3,7 @@
 // (on phones: on the divider under the intro). He plays through once, then a quiet loop repeats.
 //
 // public/walk-on.mp4 holds two pictures stacked: him on top, his transparency (as gray) below.
-// WebGL puts them back together in the page's ink color, with grain.
+// src/lib/ink.ts puts them back together in the page's ink color, with grain.
 //
 // To take him off the homepage, delete <WalkOn /> from src/pages/index.astro.
 import { preview } from '../lib/site';
@@ -29,6 +29,8 @@ import { preview } from '../lib/site';
 </style>
 
 <script>
+  import { inkPrinter } from '../lib/ink';
+
   // Measured in the clip's own pixels and seconds
   const VW = 1440, VH = 676, FEET = 654, MARK = 240, TALL = 590;
   const STAND = 13.77, LOOP = 35.033, TURN = LOOP + 2.6;
@@ -38,59 +40,19 @@ import { preview } from '../lib/site';
   // The quiet loop runs LOOP → TURN and back. He holds still at each end; uneven lengths (seconds) keep it from feeling mechanical.
   const HOLDS = [2, 3, 2.5, 3.5, 2], PACE = 0.8, STRIDE = 1.25; // speed of the quiet loop, and of the walk
 
-  const VERTEX = 'attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
-  const FRAGMENT = `precision highp float;varying vec2 u;uniform sampler2D s;uniform float px;
-    const float paper=.8627;const vec3 ink=vec3(46.,44.,40.)/255.;
-    float al(vec2 q){float a=texture2D(s,vec2(q.x,.5+clamp(q.y,.003,.997)*.5)).r;return a<.02?0.:a;}
-    float pre(vec2 q,float a){return clamp(texture2D(s,vec2(q.x,clamp(q.y,.003,.997)*.5)).r-paper*(1.-a),0.,a);}
-    float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-    float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
-    void main(){
-      float a=al(u);if(a==0.){gl_FragColor=vec4(0.);return;}
-      float L=pre(u,a)/a,sum=0.,w=0.; // lift local detail, so the face and folds hold up
-      for(int i=0;i<8;i++){float t=float(i)*.7854;vec2 q=u+vec2(cos(t)/900.,sin(t)/676.)*9.;float b=al(q);sum+=pre(q,b);w+=b;}
-      L+=.75*(L-sum/max(w,.01));
-      float k=1.-smoothstep(.10,.83,L); // darkness = how much ink
-      vec2 p=gl_FragCoord.xy/px;
-      float n=.6*noise(p*1.7)+.4*hash(floor(p*2.)); // grain
-      k=clamp(max(k+(n-.5)*.42*(1.-abs(2.*k-1.)*.55),.05),0.,1.)*a;
-      gl_FragColor=vec4(ink*k,k);
-    }`;
-
   function start(cv: HTMLCanvasElement) {
     const root = document.documentElement;
     const hero = document.querySelector<HTMLElement>('.hero')!;
     const li = document.querySelectorAll<HTMLElement>('.pillars li')[2];
     const leave = () => { root.classList.remove('walk-on'); cv.remove(); }; // anything goes wrong: the page looks as it did without him
-    const gl = cv.getContext('webgl', { premultipliedAlpha: true, preserveDrawingBuffer: true });
-    if (!gl || !li) return leave();
+    const print = inkPrinter(cv, VW, VH);
+    if (!print || !li) return leave();
 
     const small = matchMedia('(max-width: 899px), (max-height: 500px)');
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const place = () => (small.matches ? hero : li).prepend(cv);
     place();
     small.addEventListener('change', place);
-
-    // WebGL setup
-    const prog = gl.createProgram()!;
-    for (const [type, code] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) {
-      const sh = gl.createShader(type)!;
-      gl.shaderSource(sh, code); gl.compileShader(sh); gl.attachShader(prog, sh);
-    }
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return leave();
-    gl.useProgram(prog);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(prog, 'p');
-    gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    const uPx = gl.getUniformLocation(prog, 'px');
 
     const v = document.createElement('video');
     v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
@@ -131,13 +93,9 @@ import { preview } from '../lib/site';
 
     let ready = false;
     const draw = () => {
-      gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-      if (!ready || v.readyState < 2) return;
+      if (!ready || v.readyState < 2) return print.clear();
       const s = H / 1.12 / TALL, slide = (extra * (at(v.currentTime) - END)) / (PATH[0] - END);
-      gl.uniform1f(uPx, D);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v);
-      gl.viewport(Math.round((stop + (slide - MARK) * s) * D), Math.round((12 - (VH - FEET) * s) * D), Math.round(VW * s * D), Math.round(VH * s * D));
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      print.draw(v, D, (stop + (slide - MARK) * s) * D, (12 - (VH - FEET) * s) * D, VW * s * D, VH * s * D);
     };
 
     // Playback

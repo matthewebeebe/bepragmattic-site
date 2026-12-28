@@ -32,7 +32,7 @@ export const hiring = {
   lead: 'Hiring a Staff Designer?',
   body: 'I’ve spent 25 years shaping human-centered systems across product, interaction, brand, and content. I’m looking to join the right team full‑time. If you’re building something challenging and want research, interaction design, and strategy in one senior designer, let’s talk.',
   button: 'Get in touch',
-  email: 'mailto:matt@bepragmattic.com?subject=We%E2%80%99re%20building%20something%20challenging',
+  email: 'mailto:matt@bepragmattic.com?subject=Let%E2%80%99s%20build%20something%20challenging',
 };
 
 // The condensed resume at the bottom of the homepage.
@@ -63,7 +63,7 @@ export const experience = {
     {
       years: '2014–2016',
       org: 'hiku',
-      role: 'Product and Design Lead',
+      role: 'Head of Product and Design',
       body: 'Led product and design for the first connected kitchen device to market, a scan-and-speak grocery list.',
     },
     {

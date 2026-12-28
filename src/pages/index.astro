@@ -16,7 +16,7 @@ const studies = (await getCollection('case-studies', (e) => !e.data.draft))
 // The download button shows only once the resume PDF is in public/
 const hasResume = existsSync(join(process.cwd(), 'public', experience.resumeFile));
 ---
-<Base title="Matthew Beebe, product designer, educator, and writer">
+<Base title="Matthew Beebe, product designer, educator, and writer" footerWalk>
   <section class="hero">
     <WalkOn />
     <div class="inner hero-body">

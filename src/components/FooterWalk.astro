@@ -1,0 +1,89 @@
+---
+// A small Matt strolls along the bottom of the footer, stops under the text to adjust his glasses and read it, and walks off.
+// Once per visit to the footer. To take him off, remove `footerWalk` from <Base> in src/pages/index.astro.
+import { preview } from '../lib/site';
+---
+<canvas class="stroller" role="img" aria-label="Matthew Beebe walks across the footer, stops to read it, and walks off" data-src={(preview ? './' : '/') + 'footer-walk.mp4'}></canvas>
+
+<style>
+  :global(.site-footer:has(.stroller)) { position: relative; overflow: hidden; }
+  .stroller { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } /* the links under him still work */
+</style>
+
+<script>
+  import { inkPrinter } from '../lib/ink';
+
+  // Measured in the clip's own pixels and seconds
+  const VW = 3888, VH = 216, FEET = 211.2, TALL = 185.6, MARK = 457;
+  const STOPS = 30.8, LEAVES = 36.9;
+  const PATH = [3818, 3780, 3738, 3702, 3668, 3629, 3588, 3551, 3518, 3479, 3437, 3401, 3368, 3329, 3287, 3251, 3217, 3179, 3137, 3101, 3067, 3028, 2987, 2950, 2917, 2878, 2836, 2800, 2767, 2728, 2686, 2650, 2616, 2578, 2536, 2500, 2466, 2427, 2386, 2349, 2316, 2277, 2235, 2199, 2166, 2127, 2085, 2049, 2015, 1977, 1935, 1899, 1865, 1826, 1785, 1748, 1715, 1676, 1634, 1598, 1565, 1526, 1484, 1448, 1414, 1376, 1334, 1298, 1264, 1225, 1184, 1147, 1114, 1075, 1033, 997, 964, 925, 883, 847, 813, 775, 733, 697, 663, 629, 595, 565, 539, 515, 492, 471, 459, 456, 455, 455, 455, 457, 457, 457, 459, 463, 464, 464, 462, 460, 460, 460, 461, 462, 459, 441, 416, 388, 354, 319, 282, 245, 206, 167, 128, 90, 48, 9, -29, -57]; // where he is, every 10 frames
+
+  function start(cv: HTMLCanvasElement) {
+    const saver = (navigator as any).connection?.saveData;
+    const footer = cv.closest('footer'), title = footer?.querySelector('h2');
+    const print = !saver && !matchMedia('(prefers-reduced-motion: reduce)').matches && inkPrinter(cv, VW, VH, { radius: 4 * TALL / 290, solid: true });
+    if (!print || !footer || !title) return cv.remove();
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
+
+    const at = (t: number) => {
+      const k = Math.max(0, Math.min(PATH.length - 1.001, t * 3)), i = Math.floor(k);
+      return PATH[i] + (PATH[i + 1] - PATH[i]) * (k - i);
+    };
+    let D = 1, s = 1, pace = 1, stop = 0, from = 0, raf = 0, ready = false, visible = false, done = true;
+    const size = () => {
+      D = Math.min(devicePixelRatio || 1, 3);
+      const w = footer.clientWidth, h = footer.clientHeight;
+      cv.width = Math.round(w * D); cv.height = Math.round(h * D);
+      // As tall as fits under the last line of text, up to 120px
+      const box = footer.getBoundingClientRect(), links = [...footer.querySelectorAll('a')].map((a) => a.getBoundingClientRect().bottom);
+      s = Math.max(48, Math.min(120, box.bottom - Math.max(...links) - 6)) / TALL;
+      pace = w < 700 ? 1 : 1.3; // as filmed on phones; a little faster on laptops, where he has further to go
+      // He stops under the text
+      const text = document.createRange(); text.selectNodeContents(title);
+      const t = text.getBoundingClientRect(); stop = t.left - box.left + t.width * 0.6;
+      // Join the clip where he's just past the window's right edge, so every step is a real one
+      const need = (w - stop) / s + TALL * 0.26;
+      from = 0; while (at(from + 0.05) - MARK > need && from < STOPS) from += 0.05;
+      if (raf) draw();
+    };
+    const draw = () => { if (v.readyState >= 2) print.draw(v, D, (stop - MARK * s) * D, (2 - (VH - FEET) * s) * D, VW * s * D, VH * s * D); };
+    const finish = () => { cancelAnimationFrame(raf); raf = 0; v.pause(); print.clear(); done = true; };
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      if (v.seeking) return;
+      draw();
+      const t = v.currentTime, away = Math.max(STOPS - t, t - LEAVES);
+      const rate = Math.round(Math.max(1, Math.min(pace, 1 + away * 0.25)) * 20) / 20;
+      if (v.playbackRate !== rate) v.playbackRate = rate;
+      if (v.ended || (t > LEAVES && stop + (at(t) - MARK) * s < -TALL * 0.26 * s)) finish();
+    };
+    const run = () => { if (raf || done || !visible || document.hidden) return; v.play().then(() => { if (!raf) raf = requestAnimationFrame(tick); }).catch(() => {}); };
+    const halt = () => { cancelAnimationFrame(raf); raf = 0; v.pause(); };
+    const walk = () => { if (!ready) return; finish(); size(); done = false; v.currentTime = from; run(); };
+
+    new ResizeObserver(size).observe(footer);
+    cv.addEventListener('walk', walk);
+    // He sets off when most of the footer is showing, and again only if the visitor leaves and comes back
+    let fresh = true;
+    const check = () => { if (visible && fresh && ready) { fresh = false; walk(); } };
+    new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) { visible = false; halt(); if (done) fresh = true; return; }
+      if (e.intersectionRatio >= 0.6) { visible = true; check(); run(); }
+    }, { threshold: [0, 0.6] }).observe(footer);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) halt(); else run(); });
+
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      near.disconnect();
+      fetch(cv.dataset.src!).then((r) => { if (!r.ok) throw r; return r.blob(); }).then((b) => {
+        v.addEventListener('loadeddata', () => { ready = true; check(); }, { once: true });
+        v.src = URL.createObjectURL(b); v.load();
+      }).catch(() => cv.remove());
+    }, { rootMargin: '600px 0px' });
+    near.observe(footer);
+  }
+
+  const cv = document.querySelector<HTMLCanvasElement>('.stroller');
+  if (cv) start(cv);
+</script>

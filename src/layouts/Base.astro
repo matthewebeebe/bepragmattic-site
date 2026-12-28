@@ -6,9 +6,10 @@ import OwnerOptOut from '../components/OwnerOptOut.astro';
 import TrackEvents from '../components/TrackEvents.astro';
 import { href, contact, preview } from '../lib/site';
 import { hero } from '../data/home';
+import FooterWalk from '../components/FooterWalk.astro';
 
-interface Props { title: string; description?: string }
-const { title, description = hero.sub } = Astro.props;
+interface Props { title: string; description?: string; footerWalk?: boolean }
+const { title, description = hero.sub, footerWalk = false } = Astro.props;
 // What shows when someone shares a link: the page's title and description, plus public/images/share.jpg (1200 × 630)
 const shareUrl = new URL(Astro.url.pathname, Astro.site).href;
 const shareImage = new URL('/images/share.jpg', Astro.site).href;
@@ -65,6 +66,7 @@ const shareImage = new URL('/images/share.jpg', Astro.site).href;
       <p>221 Myrtle Street<br />Redwood City, CA 94062</p>
       <p><a href={`mailto:${contact.email}`}>{contact.email}</a> · <a href={contact.linkedin}>LinkedIn</a></p>
     </div>
+    {footerWalk && <FooterWalk />}
   </footer>
   <script>
     // Phone menu: open/close, and close on a link tap, Escape or a tap outside

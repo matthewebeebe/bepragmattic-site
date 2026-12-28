@@ -164,7 +164,7 @@ const data = steps.map(({ sub, more, src, hold = 2000 }) => ({ sub: !!sub, more:
     // Sub-points in a row on the same screen pile up. Pointing at an issue marks all of its sub-points on that screen.
     const lit = (k: number, i: number) => k === i
       || (held && !steps[i].sub && steps[k].sub && parent(k) === i && steps[k].src === steps[i].src)
-      || (steps[k].sub && steps[i].sub && k < i && steps.slice(k, i).every((q) => q.src === steps[i].src));
+      || (steps[k].sub && steps[i].sub && k < i && parent(k) === parent(i) && steps.slice(k, i).every((q) => q.src === steps[i].src));
 
     function draw(i: number) {
       marks.forEach((m, k) => m.classList.toggle('on', lit(k, i)));

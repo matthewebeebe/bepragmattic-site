@@ -27,10 +27,10 @@ export const rotatingLine = {
   lead: 'Hiring a Staff Designer?',
   before: 'I can help you',
   words: [
-    'figure out what to build',
-    'find the right problem',
     'make complex things simple',
+    'find the right problem',
     'invent new interaction patterns',
+    'figure out what to build',
     'design for emerging technologies',
     'turn ideas into working products',
   ],
@@ -47,8 +47,8 @@ export const consultingLine = {
 
 // The hiring note after the case studies
 export const hiring = {
-  lead: 'Hiring a Staff Designer?',
-  body: 'I’ve spent 25 years shaping human-centered systems across product, interaction, brand, and content. I’m looking to join the right team full‑time. If you’re building something challenging and want research, interaction design, and strategy in one senior designer, let’s talk.',
+  lead: 'Let’s build something together.',
+  body: 'I’m looking to join the right team full‑time. If you’re working on something challenging and want research, interaction design, and strategy in one senior designer, let’s talk.',
   button: 'Get in touch',
   email: 'mailto:matt@bepragmattic.com?subject=Let%E2%80%99s%20build%20something%20challenging',
 };

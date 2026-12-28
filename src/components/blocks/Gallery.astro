@@ -2,13 +2,14 @@
 // A grid of images with optional captions.
 //   images: a list of { src, caption?, alt? }
 //   cols:   how many across on a wide screen (1–3). Phones always show one.
+//   ratio:  crop every image to the same shape, from the top, so rows line up (e.g. 1.6)
 //   stagger: offset every other image, like the webOS page
 import { preview } from '../../lib/site';
 interface Img { src: string; caption?: string; alt?: string }
-interface Props { images: Img[]; cols?: 1 | 2 | 3; stagger?: boolean }
-const { images, cols = 2, stagger = false } = Astro.props;
+interface Props { images: Img[]; cols?: 1 | 2 | 3; stagger?: boolean; ratio?: number }
+const { images, cols = 2, stagger = false, ratio } = Astro.props;
 ---
-<div class:list={['gallery', `g${cols}`, { stagger }]}>
+<div class:list={['gallery', `g${cols}`, { stagger, crop: ratio }]} style={ratio ? `--shape:${ratio}` : undefined}>
   {images.map((img) => (
     <figure>
       {preview ? (
@@ -32,6 +33,7 @@ const { images, cols = 2, stagger = false } = Astro.props;
   }
   figure { margin: 0; }
   img { width: 100%; height: auto; border-radius: 4px; }
+  .crop img { aspect-ratio: var(--shape); object-fit: cover; object-position: top; }
   figcaption { margin-top: 12px; font-size: 14px; line-height: 1.45; opacity: 0.85; max-width: 46ch; }
   .stand-in {
     aspect-ratio: 4 / 3; display: grid; place-content: center; border-radius: 4px;

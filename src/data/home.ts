@@ -2,20 +2,22 @@
 
 export const hero = {
   // Each item is one line of the headline (they wrap on small screens)
-  headline: ['I’m Matthew Beebe.', 'Product designer, educator, and writer for 25\u00a0years.'],
-  sub: 'I turn real-world observation into strategy, then make it real.',
+  headline: ['I’m Matthew Beebe.', 'I help teams figure out what to build, then make it\u00a0real.'],
+  sub: '25 years of product design and research—defining new ways for people to interact with technology.',
+  // What people see in search results and when the link is shared
+  description: 'I help teams figure out what to build, then make it real. 25 years of product design and research.',
   pillars: [
     {
-      title: 'Research + Interaction',
-      body: 'I work across design disciplines, but I go deep on research and interaction design. I write clearly, and I like working closely with engineers and PMs.',
+      title: 'Find the right problem',
+      body: 'I combine real-world observation and behavioral data to uncover what people need and where the product opportunity lies.',
     },
     {
-      title: 'New-to-the-World',
-      body: 'I’ve created patterns for things that didn’t exist yet. I start from first principles of the experience and make the future concrete.',
+      title: 'Invent the interaction',
+      body: 'I work from first principles, especially when the technology is new and the patterns don’t exist yet. Right now that’s AI: designing how autonomous systems work with and for people.',
     },
     {
-      title: 'AI as a Material',
-      body: 'I use AI in all of my work and ship the prototypes, tools, and sites I build with it. What interests me most is AI as a material—designing how autonomous systems work with and for people.',
+      title: 'Make it real',
+      body: 'I work shoulder to shoulder with engineers, using prototypes, code, and AI to bring ideas into the world.',
     },
   ],
 };

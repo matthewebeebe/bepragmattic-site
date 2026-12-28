@@ -9,7 +9,7 @@ import { hero } from '../data/home';
 import FooterWalk from '../components/FooterWalk.astro';
 
 interface Props { title: string; description?: string; footerWalk?: boolean }
-const { title, description = hero.sub, footerWalk = false } = Astro.props;
+const { title, description = hero.description, footerWalk = false } = Astro.props;
 // What shows when someone shares a link: the page's title and description, plus public/images/share.jpg (1200 × 630)
 const shareUrl = new URL(Astro.url.pathname, Astro.site).href;
 const shareImage = new URL('/images/share.jpg', Astro.site).href;

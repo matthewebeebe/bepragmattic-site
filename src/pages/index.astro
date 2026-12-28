@@ -115,7 +115,7 @@ const hasResume = existsSync(join(process.cwd(), 'public', experience.resumeFile
   /* Sizes follow the window's width AND height, so the whole intro fits on shorter screens */
   .hero h1 { font-size: clamp(34px, min(5.4 * var(--vw), 8.2svh), 96px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.06; }
   .hero h1 span { display: block; }
-  .sub { font-size: clamp(17px, min(1.6 * var(--vw), 2.6svh), 22px); color: var(--muted); margin: clamp(14px, 3svh, 32px) 0 0; }
+  .sub { font-size: clamp(17px, min(1.6 * var(--vw), 2.6svh), 22px); color: var(--muted); margin: clamp(14px, 3svh, 32px) 0 0; max-width: 34em; text-wrap: balance; } /* narrow enough to stay clear of the walk-on */
   .pillars { list-style: none; padding: 0; margin: clamp(24px, 6svh, 64px) 0 0; display: grid; gap: 32px clamp(32px, 3.5 * var(--vw), 48px); }
   @media (min-width: 900px) and (min-height: 501px) { .pillars { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .pillars li { border-top: 1px solid var(--rule); padding-top: clamp(14px, 2.6svh, 22px); }

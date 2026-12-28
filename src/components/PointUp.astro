@@ -13,10 +13,10 @@ import { preview } from '../lib/site';
   .pointer { display: none; }
   :global(html.point-up .hiring) { padding-bottom: 0; }
   :global(html.point-up) .pointer {
-    --h: clamp(290px, 28vw, 400px);
-    display: block; height: var(--h); width: calc(var(--h) * 0.95); pointer-events: none;
-    /* his fingertip, not his middle, sits under the center of the button */
-    margin: -16px 0 0 calc(50% - var(--h) * 0.425);
+    --h: clamp(218px, 21vw, 300px); /* how big he is */
+    display: block; height: var(--h); width: var(--h); pointer-events: none;
+    /* the clip is framed so his fingertip, not his middle, sits under the center of the button */
+    margin: calc(var(--h) * -0.09) auto 0;
   }
 </style>
 
@@ -30,7 +30,7 @@ import { preview } from '../lib/site';
 
   function start(cv: HTMLCanvasElement) {
     const leave = () => { document.documentElement.classList.remove('point-up'); cv.remove(); };
-    const print = inkPrinter(cv, 684, 720);
+    const print = inkPrinter(cv, 774, 774);
     if (!print) return leave();
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const v = document.createElement('video');

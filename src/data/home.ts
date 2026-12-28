@@ -34,7 +34,7 @@ export const rotatingLine = {
     'design for emerging technologies',
     'turn ideas into working products',
   ],
-  hold: 2400, // milliseconds each phrase stays up; longer phrases need longer
+  hold: 3000, // milliseconds each phrase stays up; longer phrases need longer
 };
 
 // SAVED FOR LATER, not on the site now: the original version, for a page aimed at consulting clients.

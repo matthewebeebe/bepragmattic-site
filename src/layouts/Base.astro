@@ -5,9 +5,13 @@ import Analytics from '@vercel/analytics/astro';
 import OwnerOptOut from '../components/OwnerOptOut.astro';
 import TrackEvents from '../components/TrackEvents.astro';
 import { href, contact, preview } from '../lib/site';
+import { hero } from '../data/home';
 
 interface Props { title: string; description?: string }
-const { title, description = 'Matthew Beebe — product designer, educator and writer.' } = Astro.props;
+const { title, description = hero.sub } = Astro.props;
+// What shows when someone shares a link: the page's title and description, plus public/images/share.jpg (1200 × 630)
+const shareUrl = new URL(Astro.url.pathname, Astro.site).href;
+const shareImage = new URL('/images/share.jpg', Astro.site).href;
 ---
 <!doctype html>
 <html lang="en">
@@ -17,6 +21,16 @@ const { title, description = 'Matthew Beebe — product designer, educator and w
   <title>{title}</title>
   <meta name="claude:search" content="Matthew Beebe’s product design portfolio. Case studies including Numenor, Compa, Cohart, hiku, Rootstock and the Palm webOS calendar, with interactive demos, plus his experience and resume." />
   <meta name="description" content={description} />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Matthew Beebe" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={shareUrl} />
+  <meta property="og:image" content={shareImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Matthew Beebe in glasses and a work jacket, in grainy black ink on warm gray" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..600;1,14..32,400&display=swap" rel="stylesheet" />

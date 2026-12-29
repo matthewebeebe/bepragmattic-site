@@ -6,7 +6,8 @@ import { href, contact, preview } from '../lib/site';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { hero, rotatingLine, hiring, experience } from '../data/home';
-import Media from '../components/Media.astro';
+import OrderSwitch from '../components/OrderSwitch.astro';
+import Studies from '../components/Studies.astro';
 import RotatingQuote from '../components/RotatingQuote.astro';
 import WalkOn from '../components/WalkOn.astro';
 import PointUp from '../components/PointUp.astro';
@@ -41,23 +42,7 @@ const hasResume = existsSync(join(process.cwd(), 'public', experience.resumeFile
   <section class="band light" id="case-studies">
     <div class="inner">
       <h2 class="section-title">Case Studies</h2>
-      <ul class="studies">
-        {studies.map(({ id, data }) => {
-          const t = data.teaser ?? data.hero;
-          return (
-            <li class="study">
-              <div class="teaser"><a class="teaser-link" href={href(id)} tabindex="-1" aria-hidden="true"><Media demo={t.demo} video={t.video} image={t.image} alt={t.alt} poster={t.poster} ratio={t.ratio} maxWidth="100%" title={`${data.title} demo`} /></a></div>
-              <div class="copy">
-                <h3><a href={href(id)}>{data.title}</a></h3>
-                <p class="tagline">{data.cardTagline ?? data.tagline}</p>
-                <p class="meta">{data.year} | {data.role} | {data.engagement}</p>
-                <p class="summary">{data.summary}</p>
-                <a class="more" href={href(id)}>Read more</a>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+      <Studies studies={studies} />
     </div>
   </section>
 
@@ -102,6 +87,7 @@ const hasResume = existsSync(join(process.cwd(), 'public', experience.resumeFile
     </div>
   </section>
 
+  <OrderSwitch />
 </Base>
 
 <style>
@@ -126,28 +112,7 @@ const hasResume = existsSync(join(process.cwd(), 'public', experience.resumeFile
   .cue svg { animation: bob 2s ease-in-out infinite; }
   .cue.gone { opacity: 0; pointer-events: none; }
   @keyframes bob { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(5px); } }
-  /* Case study rows: live demo on the left, story on the right */
-  .teaser-link { display: block; text-decoration: none; }
   .section-title { font-size: clamp(44px, 5.4 * var(--vw), 88px); font-weight: 400; letter-spacing: -0.03em; margin-bottom: clamp(40px, 6 * var(--vw), 96px); }
-  .studies { list-style: none; padding: 0; margin: 0; display: grid; gap: clamp(40px, 4.5 * var(--vw), 72px); }
-  /* the text starts level with the top of the teaser (the headline is nudged up so its letters, not its line box, meet that edge) */
-  .study { display: grid; gap: 32px; align-items: start; }
-  .study .copy h3 { margin-top: -0.14em; }
-  /* A hairline between case studies, centered in the gap */
-  .study + .study { border-top: 1px solid var(--rule); padding-top: clamp(40px, 4.5 * var(--vw), 72px); }
-  @media (min-width: 900px) and (min-height: 501px) {
-    .study { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: clamp(40px, 4 * var(--vw), 64px); }
-  }
-  /* Sideways phones: teasers line up with the text below them */
-  @media (orientation: landscape) and (max-height: 500px) { .teaser :global(.demo), .teaser :global(.loop), .teaser :global(.img) { margin-left: 0; } }
-  /* Headlines get a lighter underline than body links */
-  .study h3 a { text-decoration-thickness: max(1px, 0.02em); text-underline-offset: 0.12em; }
-  .study h3 a:hover { text-decoration-thickness: max(2px, 0.045em); }
-  .study h3 { font-size: clamp(40px, 4.4 * var(--vw), 68px); font-weight: 400; letter-spacing: -0.025em; line-height: 1.05; }
-  .study .tagline { font-style: italic; font-size: clamp(19px, 1.7 * var(--vw), 24px); line-height: 1.35; margin: 0.8em 0 0.6em; }
-  .study .meta { font-weight: 600; font-size: clamp(17px, 1.5 * var(--vw), 21px); margin-bottom: 0.7em; }
-  .study .summary { font-size: clamp(17px, 1.45 * var(--vw), 20px); line-height: 1.55; }
-  .study .more { display: inline-block; margin-top: 4px; font-size: clamp(17px, 1.5 * var(--vw), 21px); }
   /* Hiring note */
   .hiring { border-top: 1px solid var(--rule); }
   .hiring p { font-size: clamp(21px, 2 * var(--vw), 28px); line-height: 1.45; letter-spacing: -0.005em; margin-bottom: 1.4em; }

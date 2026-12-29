@@ -37,6 +37,7 @@ const caseStudies = defineCollection({
       poster: z.string().optional(),
       ratio: z.string().default('4 / 3'),
     }).optional(),
+    cardSummary: z.string().optional(), // the short paragraph shown when the project is one of the two large homepage cards (about 35 words)
     cardTagline: z.string().optional(), // a different tagline for the homepage card
     draft: z.boolean().default(false),
   }),

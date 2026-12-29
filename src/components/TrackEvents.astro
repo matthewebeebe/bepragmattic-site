@@ -5,6 +5,8 @@
 //   LinkedIn / Writing
 //   Resume download
 //   Demo open        "Try the interactive demo" links and demo buttons
+//   Scroll depth     how far down a page someone got: Past hero, Halfway, End (each once per visit)
+//                    Compare with the page's views: Past hero ÷ views = the share who kept scrolling
 //   Shared link      a visit through a link ending in ?ref=name
 // They show up in Vercel under Analytics > Events.
 ---
@@ -39,4 +41,27 @@
   };
   document.addEventListener('click', onClick, true);
   document.addEventListener('auxclick', onClick, true);
+
+  // Scroll depth. Waits for a real scroll, so opening a page never counts by itself.
+  {
+    const hero = document.querySelector('main .hero');
+    const end = document.querySelector('.next-prev') ?? document.querySelector('.site-footer');
+    const marks: [string, () => boolean][] = [
+      // a third of the window now shows what comes after the hero
+      ['Past hero', () => !!hero && hero.getBoundingClientRect().bottom < innerHeight * 0.67],
+      ['Halfway', () => scrollY + innerHeight >= document.documentElement.scrollHeight / 2],
+      ['End', () => !!end && end.getBoundingClientRect().top < innerHeight * 0.9],
+    ];
+    let queued = false;
+    const check = () => {
+      queued = false;
+      if (scrollY < 80) return;
+      for (let i = marks.length - 1; i >= 0; i--) {
+        if (marks[i][1]()) { track('Scroll depth', { page, depth: marks[i][0] }); marks.splice(i, 1); }
+      }
+      if (!marks.length) removeEventListener('scroll', onScroll);
+    };
+    const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
+    addEventListener('scroll', onScroll, { passive: true });
+  }
 </script>

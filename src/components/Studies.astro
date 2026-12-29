@@ -54,6 +54,7 @@ const { studies } = Astro.props;
   row.addEventListener('scroll', update, { passive: true });
   new ResizeObserver(measure).observe(row);
   measure();
+  row.scrollTo({ left: 0, behavior: 'instant' });
 </script>
 
 <style>
@@ -65,7 +66,7 @@ const { studies } = Astro.props;
     --gap: 20px; --across: 1.45;
     display: flex; gap: var(--gap);
     margin-inline: calc(50% - 50vw); padding-inline: calc(50vw - 50%); padding-block: 4px;
-    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-behavior: smooth;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: max(var(--gutter), calc(50vw - var(--wide) / 2)); scroll-behavior: smooth;
     scrollbar-width: none;
   }
   .row::-webkit-scrollbar { display: none; }

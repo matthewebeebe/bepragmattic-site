@@ -1,0 +1,39 @@
+---
+// The Rootstock hero: the banner stays put while the fruit behind it changes, the way new
+// varieties are grafted onto one rootstock. Both fruits come from one image (2500 × 1340);
+// each layer shows its half, lined up so the two banners land in exactly the same place.
+interface Props { src: string; alt: string }
+const { src, alt } = Astro.props;
+---
+<div class="mark" role="img" aria-label={alt}>
+  <div class="fruit strawberry on"><img src={src} alt="" /></div>
+  <div class="fruit apple"><img src={src} alt="" /></div>
+  <div class="banner"><img src={src} alt="" /></div>
+</div>
+
+<style>
+  /* Lengths are measured on the artwork, with the image 1304 wide: the frame is 520 × 545, the banner's center sits at 260, 287 */
+  .mark { position: relative; width: 100%; max-width: min(760px, calc((100svh - 230px) * 0.954)); aspect-ratio: 520 / 545; margin-inline: auto; }
+  .fruit, .banner { position: absolute; inset: 0; transform-origin: 50% 52.66%; }
+  img { position: absolute; width: 250.77%; max-width: none; height: auto; }
+  .strawberry img, .banner img { left: -16.44%; top: -9.77%; clip-path: inset(10% 50% 12% 5%); }
+  .apple img { left: -136.88%; top: -16.01%; clip-path: inset(10% 4% 12% 53%); }
+  .banner img { clip-path: polygon(7.21% 38.2%, 45.78% 38.2%, 44.1% 48.7%, 45.78% 59.15%, 7.21% 59.15%, 8.9% 48.7%); }
+  /* The old fruit slips away behind the banner, then the new one grows out from it */
+  .fruit { opacity: 0; transform: scale(0.8); transition: opacity 0.35s ease-in, transform 0.45s ease-in; }
+  .fruit.on { opacity: 1; transform: none; transition: opacity 0.35s ease-out 0.4s, transform 0.8s cubic-bezier(0.2, 1.3, 0.4, 1) 0.4s; }
+  @media (max-width: 899px) { .mark { max-width: 420px; } }
+</style>
+
+<script>
+  document.querySelectorAll('.mark').forEach((mark) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const fruits = [...mark.querySelectorAll('.fruit')];
+    let i = 0;
+    setInterval(() => {
+      if (document.hidden) return;
+      i = (i + 1) % fruits.length;
+      fruits.forEach((f, n) => f.classList.toggle('on', n === i));
+    }, 3400);
+  });
+</script>

@@ -4,6 +4,7 @@
 // the story in between comes from the case study's own file.
 import Base from './Base.astro';
 import Media from '../components/Media.astro';
+import RootstockMark from '../components/RootstockMark.astro';
 import ScrollCue from '../components/ScrollCue.astro';
 import { href, contact } from '../lib/site';
 
@@ -34,15 +35,15 @@ const facts = [
 ---
 <Base title={`${data.title} | Case study — Matthew Beebe`} description={data.summary}>
   <article>
-    <section class:list={['hero', 'band', 'light', hero.layout]}>
+    <section class:list={['hero', 'band', 'light', hero.layout, { tinted: hero.background }]} style={hero.background && `--tint:${hero.background}`}>
       <div class="inner">
         <div class="intro">
           <h1>{data.title}</h1>
           <p class="tagline">{data.tagline}</p>
         </div>
         <div class="media" style={`--r:${hero.ratio ?? '16 / 10'};--m:${hero.maxWidth ?? '830px'}`}>
-          <Media demo={previewUrl?.href} video={hero.video} image={hero.image} alt={hero.alt} poster={hero.poster}
-                 ratio={hero.ratio} maxWidth={hero.maxWidth} title={`${data.title} demo`} />
+          {hero.mark === 'rootstock' ? <RootstockMark src={hero.image} alt={hero.alt} /> : <Media demo={previewUrl?.href} video={hero.video} image={hero.image} alt={hero.alt} poster={hero.poster}
+                 ratio={hero.ratio} maxWidth={hero.maxWidth} title={`${data.title} demo`} />}
           {fullUrl && (
             <p class="try" style={`max-width:${hero.maxWidth}`}>
               <a href={fullUrl.href} target="_blank" rel="noopener" data-hx-open={fullUrl.href}>
@@ -81,6 +82,8 @@ const facts = [
   /* The hero fills the window below the header, with a scroll cue at the bottom */
   .hero { min-height: calc(100svh - 96px); display: flex; flex-direction: column; padding-block: clamp(16px, 3svh, 48px) 0; }
   .hero > .inner { flex: 1; align-content: center; }
+  /* A tinted hero runs up behind the header, so the color fills the window */
+  .hero.tinted { overflow: clip; background: var(--tint); margin-top: -120px; padding-top: calc(120px + clamp(16px, 3svh, 48px)); min-height: calc(100svh + 24px); }
   #story { scroll-margin-top: -24px; }
   h1 { font-size: clamp(48px, 7 * var(--vw), 84px); letter-spacing: -0.025em; line-height: 1; }
   .tagline { font-style: italic; font-size: clamp(20px, 2.2 * var(--vw), 27px); line-height: 1.3; margin-top: 0.7em; max-width: 26ch; }
@@ -112,6 +115,7 @@ const facts = [
     .media { --fit: calc((100svh - 284px) * (var(--r))); }
     .media :global(.demo), .media :global(.loop), .media :global(.img), .try { max-width: min(var(--m), var(--fit)) !important; }
   }
+  @media (min-width: 900px) and (min-height: 501px) { .tinted.side > .inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); column-gap: clamp(32px, 4 * var(--vw), 64px); } }
   /* "stacked" when the window is tall enough: title and tagline side by side, demo below, then facts */
   @media (min-width: 900px) and (min-height: 1120px) {
     .stacked > .inner { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'intro' 'media' 'facts'; row-gap: 56px; }

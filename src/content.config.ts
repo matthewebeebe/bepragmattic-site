@@ -24,6 +24,8 @@ const caseStudies = defineCollection({
       image: z.string().optional(),
       alt: z.string().optional(),
       poster: z.string().optional(),
+      mark: z.literal('rootstock').optional(), // draws the image as Rootstock's changing-fruit logo
+      background: z.string().optional(), // a color for the whole hero, header included
       layout: z.enum(['side', 'stacked']).default('stacked'),
       ratio: z.string().default('16 / 10'), // width / height of the frame
       maxWidth: z.string().default('830px'),

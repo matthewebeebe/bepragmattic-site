@@ -108,6 +108,8 @@ const facts = [
     .facts { grid-area: facts; align-self: start; grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .stacked > .inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); column-gap: clamp(40px, 5 * var(--vw), 72px); }
     .stacked .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 28px; }
+    .stacked h1 { font-size: clamp(48px, min(7 * var(--vw), 9svh), 84px); }
+    .stacked .tagline { font-size: clamp(19px, min(2.2 * var(--vw), 2.9svh), 27px); max-width: 30ch; }
     /* demos shrink to fit the window's height */
     .media { --fit: calc((100svh - 284px) * (var(--r))); }
     .media :global(.demo), .media :global(.loop), .media :global(.img), .try { max-width: min(var(--m), var(--fit)) !important; }

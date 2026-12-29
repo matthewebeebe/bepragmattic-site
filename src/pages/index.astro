@@ -13,12 +13,6 @@ import PointUp from '../components/PointUp.astro';
 
 const studies = (await getCollection('case-studies', (e) => !e.data.draft))
   .sort((a, b) => a.data.order - b.data.order);
-// PREVIEW ONLY: placeholders for the next two case studies
-const soon = (id, title, tagline, year, role) => ({ id, data: { title, tagline, year, role, engagement: 'Placeholder', summary: '', soon: true, hero: {} } });
-studies.push(
-  soon('insights', 'Observations to Insights', 'Placeholder tagline for the framework and classroom tool.', '2026', 'Designer and educator') as any,
-  soon('counterpace', 'Counterpace', 'Placeholder tagline for making the product work out of the box.', '2019', 'Designer') as any,
-);
 // The download button shows only once the resume PDF is in public/
 const hasResume = existsSync(join(process.cwd(), 'public', experience.resumeFile));
 ---

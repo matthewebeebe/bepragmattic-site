@@ -36,6 +36,7 @@ const { studies } = Astro.props;
   const row = document.querySelector<HTMLElement>('#studies .row')!;
   const arrows = document.querySelector<HTMLElement>('#studies .arrows')!;
   const [back, next] = arrows.querySelectorAll('button');
+  let heading: number | null = null, timer = 0;
   const update = () => {
     const max = row.scrollWidth - row.clientWidth;
     arrows.hidden = max < 8;
@@ -46,10 +47,15 @@ const { studies } = Astro.props;
   arrows.addEventListener('click', (e) => {
     const b = (e.target as Element).closest('button');
     if (!b) return;
-    // Move by as many whole cards as fit
+    // One project per click. Quick clicks add up: each starts from where the last one is headed.
     const step = (row.children[1] as HTMLElement).offsetLeft - (row.children[0] as HTMLElement).offsetLeft;
-    const room = row.clientWidth - 2 * parseFloat(getComputedStyle(row).paddingLeft);
-    row.scrollBy({ left: Number(b.dataset.dir) * step * Math.max(1, Math.floor((room + 40) / step)) });
+    const max = row.scrollWidth - row.clientWidth;
+    const at = (heading ?? row.scrollLeft) / step;
+    const to = b.dataset.dir === '1' ? Math.floor(at + 0.05) + 1 : Math.ceil(at - 0.05) - 1;
+    heading = Math.min(max, Math.max(0, to * step));
+    row.scrollTo({ left: heading });
+    clearTimeout(timer);
+    timer = window.setTimeout(() => { heading = null; }, 700);
   });
   row.addEventListener('scroll', update, { passive: true });
   new ResizeObserver(measure).observe(row);

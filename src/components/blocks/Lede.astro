@@ -1,10 +1,11 @@
 ---
-// The big opening paragraph on a dark band. Add demo="…" for an "Open the demo" button under it.
+// The big opening paragraph, on the same background as the hero so the page reads on
+// (dark, it looked like the footer and people stopped scrolling). Add demo="…" for an "Open the demo" button under it.
 import DemoButton from './DemoButton.astro';
 interface Props { demo?: string }
 const { demo } = Astro.props;
 ---
-<section class="band dark">
+<section class="band light lede-band">
   <div class="inner narrow lede">
     <slot />
     {demo && <div class="after"><DemoButton href={demo} /></div>}
@@ -12,6 +13,7 @@ const { demo } = Astro.props;
 </section>
 
 <style>
-  .lede :global(p) { font-size: clamp(20px, 2.1 * var(--vw), 25px); line-height: 1.45; letter-spacing: -0.005em; }
+  .lede-band { padding-top: 0; padding-bottom: clamp(16px, 2 * var(--vw), 32px); }
+  .lede :global(p) { font-size: clamp(22px, 2.4 * var(--vw), 30px); line-height: 1.4; letter-spacing: -0.01em; }
   .after { margin-top: 32px; text-align: center; }
 </style>

@@ -1,62 +1,89 @@
 ---
-// The homepage case studies: two large cards with a paragraph, the rest small in a row.
+// The homepage case studies: two large cards with a paragraph, the rest small in a row that scrolls sideways.
+// The arrows show only when the row doesn't fit. Phones swipe instead.
 // Cards come in the order set in each case study file. Which two are large can change:
 //   ?top=webos,hiku      puts those two on top, for a link to send someone
-import Media from './Media.astro';
-import { href } from '../lib/site';
+import StudyCard from './StudyCard.astro';
 interface Props { studies: any[] }
 const { studies } = Astro.props;
 ---
-<ul class="studies" id="studies">
-  {studies.map(({ id, data }) => {
-    const t = data.teaser ?? data.hero;
-    return (
-      <li class="study" data-id={id}>
-        <a class="tile" href={href(id)} tabindex="-1" aria-hidden="true"><Media demo={t.demo} video={t.video} image={t.image} alt={t.alt} poster={t.poster} ratio={t.ratio} maxWidth="100%" title={`${data.title} demo`} /></a>
-        <div class="copy">
-          <h3><a href={href(id)}>{data.title}</a></h3>
-          <p class="tagline">{data.cardTagline ?? data.tagline}</p>
-          <p class="meta">{data.year} | {data.role}<span class="eng"> | {data.engagement}</span></p>
-          <p class="summary">{data.cardSummary ?? data.summary}</p>
-        </div>
-      </li>
-    );
-  })}
-</ul>
+<div class="studies" id="studies">
+  <ul class="top">{studies.slice(0, 2).map((s) => <StudyCard {...s} />)}</ul>
+  <div class="more">
+    <div class="arrows" hidden>
+      <button type="button" data-dir="-1" aria-label="Previous case studies"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M20 12H5M11.5 5.5 5 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" data-dir="1" aria-label="More case studies"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 12h15M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <ul class:list={['row', { long: studies.length > 6 }]}>{studies.slice(2).map((s) => <StudyCard {...s} />)}</ul>
+  </div>
+</div>
 <script is:inline>
   // Runs before the cards are drawn, so nothing jumps
   (function () {
-    var list = document.getElementById('studies'), cards = [].slice.call(list.children);
+    var box = document.getElementById('studies'), big = box.querySelector('.top'), row = box.querySelector('.row');
+    var cards = [].slice.call(box.querySelectorAll('.study'));
     var ids = cards.map(function (c) { return c.dataset.id; });
     var pick = function (v) { return (v || '').toLowerCase().split(',').map(function (x) { return x.trim(); }).filter(function (x, i, a) { return ids.indexOf(x) > -1 && a.indexOf(x) === i; }).slice(0, 2); };
     var top = pick(new URLSearchParams(location.search).get('top'));
     // Remembered for the visit, so the same two lead when someone comes back from a case study
     try { if (top.length) sessionStorage.setItem('bp-top', top.join(',')); else top = pick(sessionStorage.getItem('bp-top')); } catch (e) {}
-    top.reverse().forEach(function (id) { list.insertBefore(cards[ids.indexOf(id)], list.firstChild); });
+    if (!top.length) return;
+    var order = top.concat(ids.filter(function (id) { return top.indexOf(id) < 0; }));
+    order.forEach(function (id, i) { (i < 2 ? big : row).appendChild(cards[ids.indexOf(id)]); });
   })();
+</script>
+<script>
+  const row = document.querySelector<HTMLElement>('#studies .row')!;
+  const arrows = document.querySelector<HTMLElement>('#studies .arrows')!;
+  const [back, next] = arrows.querySelectorAll('button');
+  const update = () => {
+    const max = row.scrollWidth - row.clientWidth;
+    arrows.hidden = max < 8;
+    back.disabled = row.scrollLeft < 8;
+    next.disabled = row.scrollLeft > max - 8;
+  };
+  const measure = () => { row.style.scrollPaddingInline = getComputedStyle(row).paddingLeft; update(); };
+  arrows.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest('button');
+    if (!b) return;
+    // Move by as many whole cards as fit
+    const step = (row.children[1] as HTMLElement).offsetLeft - (row.children[0] as HTMLElement).offsetLeft;
+    const room = row.clientWidth - 2 * parseFloat(getComputedStyle(row).paddingLeft);
+    row.scrollBy({ left: Number(b.dataset.dir) * step * Math.max(1, Math.floor((room + 40) / step)) });
+  });
+  row.addEventListener('scroll', update, { passive: true });
+  new ResizeObserver(measure).observe(row);
+  measure();
 </script>
 
 <style>
-  .studies { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 40px 20px; }
-  .study:nth-child(-n+2) { grid-column: 1 / -1; }
-  /* every tile is 3:2; a taller demo runs off the bottom edge like a window */
-  .tile { display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 6px; }
-  .tile :global(iframe) { pointer-events: none; }
-  .tile :global(.loop), .tile :global(.demo), .tile :global(.img) { margin: 0; max-width: none !important; }
-  .copy { margin-top: 20px; }
-  h3 { font-size: clamp(30px, 2.8 * var(--vw), 42px); font-weight: 400; letter-spacing: -0.02em; line-height: 1.1; }
-  h3 a { text-decoration-thickness: max(1px, 0.025em); text-underline-offset: 0.14em; }
-  .study:hover h3 a { text-decoration-thickness: max(2px, 0.05em); }
-  .tagline { font-style: italic; font-size: clamp(18px, 1.45 * var(--vw), 21px); line-height: 1.4; margin: 0.6em 0 0.5em; }
-  .meta { font-weight: 600; font-size: 17px; margin: 0; }
-  .summary { font-size: clamp(16px, 1.25 * var(--vw), 18px); line-height: 1.55; margin: 0.8em 0 0; }
-  .study:nth-child(n+3) .summary, .study:nth-child(n+3) .eng { display: none; }
-  .study:nth-child(n+3) .copy { margin-top: 14px; }
-  .study:nth-child(n+3) h3 { font-size: 24px; }
-  .study:nth-child(n+3) .tagline { font-size: 16px; }
-  .study:nth-child(n+3) .meta { font-size: 14px; font-weight: 400; color: var(--muted); }
-  @media (min-width: 900px) and (min-height: 501px) {
-    .studies { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(48px, 5 * var(--vw), 76px) clamp(20px, 2.4 * var(--vw), 36px); }
-    .study:nth-child(-n+2) { grid-column: span 2; }
+  .top, .row { list-style: none; margin: 0; padding: 0; }
+  .top { display: grid; gap: 40px 20px; }
+  .more { position: relative; margin-top: 48px; }
+  /* The row runs to both edges of the window; its first card lines up with the page */
+  .row {
+    --gap: 20px; --across: 1.45;
+    display: flex; gap: var(--gap);
+    margin-inline: calc(50% - 50vw); padding-inline: calc(50vw - 50%); padding-block: 4px;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-behavior: smooth;
+    scrollbar-width: none;
   }
+  .row::-webkit-scrollbar { display: none; }
+  .row > :global(.study) { flex: none; width: calc((100% - var(--gap) * (var(--across) - 1)) / var(--across)); scroll-snap-align: start; }
+  .arrows { display: none; }
+  @media (min-width: 600px) and (min-height: 501px) {
+    .row { --across: 2.4; }
+    .arrows:not([hidden]) { display: flex; justify-content: flex-end; gap: 8px; margin: 0 -10px 12px; }
+  }
+  @media (min-width: 900px) and (min-height: 501px) {
+    .top { grid-template-columns: 1fr 1fr; gap: clamp(20px, 2.4 * var(--vw), 36px); }
+    .more { margin-top: clamp(48px, 5 * var(--vw), 76px); }
+    .more:has(.arrows:not([hidden])) { margin-top: clamp(28px, 3 * var(--vw), 44px); }
+    .row { --gap: clamp(20px, 2.4 * var(--vw), 36px); --across: 4; }
+    .row.long { --across: 4.3; }
+  }
+  button { display: grid; place-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; transition: background-color 0.15s ease, opacity 0.15s ease; }
+  button:hover:not(:disabled) { background: color-mix(in srgb, currentColor 10%, transparent); }
+  button:disabled { opacity: 0.3; cursor: default; }
+  @media (prefers-reduced-motion: reduce) { .row { scroll-behavior: auto; } }
 </style>

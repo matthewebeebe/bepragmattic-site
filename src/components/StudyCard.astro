@@ -1,0 +1,35 @@
+---
+// One case study card. Large in the top pair, small in the row.
+import Media from './Media.astro';
+import { href } from '../lib/site';
+const { id, data } = Astro.props;
+const t = data.teaser ?? data.hero;
+---
+<li class="study" data-id={id}>
+  <a class="tile" href={href(id)} tabindex="-1" aria-hidden="true"><Media demo={t.demo} video={t.video} image={t.image} alt={t.alt} poster={t.poster} ratio={t.ratio} maxWidth="100%" title={`${data.title} demo`} /></a>
+  <div class="copy">
+    <h3><a href={href(id)}>{data.title}</a></h3>
+    <p class="tagline">{data.cardTagline ?? data.tagline}</p>
+    <p class="meta">{data.year} | {data.role}<span class="eng"> | {data.engagement}</span></p>
+    <p class="summary">{data.cardSummary ?? data.summary}</p>
+  </div>
+</li>
+
+<style>
+  /* every tile is 3:2; a taller demo runs off the bottom edge like a window */
+  .tile { display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 6px; }
+  .tile :global(iframe) { pointer-events: none; }
+  .tile :global(.loop), .tile :global(.demo), .tile :global(.img) { margin: 0; max-width: none !important; }
+  .copy { margin-top: 20px; }
+  h3 { font-size: clamp(30px, 2.8 * var(--vw), 42px); font-weight: 400; letter-spacing: -0.02em; line-height: 1.1; }
+  h3 a { text-decoration-thickness: max(1px, 0.025em); text-underline-offset: 0.14em; }
+  .study:hover h3 a { text-decoration-thickness: max(2px, 0.05em); }
+  .tagline { font-style: italic; font-size: clamp(18px, 1.45 * var(--vw), 21px); line-height: 1.4; margin: 0.6em 0 0.5em; }
+  .meta { font-weight: 600; font-size: 17px; margin: 0; }
+  .summary { font-size: clamp(16px, 1.25 * var(--vw), 18px); line-height: 1.55; margin: 0.8em 0 0; }
+  :global(.row) .summary, :global(.row) .eng { display: none; }
+  :global(.row) .copy { margin-top: 14px; }
+  :global(.row) h3 { font-size: 24px; }
+  :global(.row) .tagline { font-size: 16px; }
+  :global(.row) .meta { font-size: 14px; font-weight: 400; color: var(--muted); }
+</style>

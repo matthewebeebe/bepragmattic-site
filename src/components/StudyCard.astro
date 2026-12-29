@@ -6,9 +6,9 @@ const { id, data } = Astro.props;
 const t = data.teaser ?? data.hero;
 ---
 <li class="study" data-id={id}>
-  <a class="tile" href={href(id)} tabindex="-1" aria-hidden="true"><Media demo={t.demo} video={t.video} image={t.image} alt={t.alt} poster={t.poster} ratio={t.ratio} maxWidth="100%" title={`${data.title} demo`} /></a>
+  {data.soon ? <div class="tile soon">Coming soon</div> : <a class="tile" href={href(id)} tabindex="-1" aria-hidden="true"><Media demo={t.demo} video={t.video} image={t.image} alt={t.alt} poster={t.poster} ratio={t.ratio} maxWidth="100%" title={`${data.title} demo`} /></a>}
   <div class="copy">
-    <h3><a href={href(id)}>{data.title}</a></h3>
+    <h3>{data.soon ? data.title : <a href={href(id)}>{data.title}</a>}</h3>
     <p class="tagline">{data.cardTagline ?? data.tagline}</p>
     <p class="meta">{data.year} | {data.role}<span class="eng"> | {data.engagement}</span></p>
     <p class="summary">{data.cardSummary ?? data.summary}</p>
@@ -16,6 +16,7 @@ const t = data.teaser ?? data.hero;
 </li>
 
 <style>
+  .tile.soon { display: grid; place-content: center; color: var(--muted); background: color-mix(in srgb, currentColor 14%, transparent); }
   /* every tile is 3:2; a taller demo runs off the bottom edge like a window */
   .tile { display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 6px; }
   .tile :global(iframe) { pointer-events: none; }

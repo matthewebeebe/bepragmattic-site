@@ -7,6 +7,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { hero, rotatingLine, hiring, experience } from '../data/home';
 import Studies from '../components/Studies.astro';
+import ScrollCue from '../components/ScrollCue.astro';
 import RotatingQuote from '../components/RotatingQuote.astro';
 import WalkOn from '../components/WalkOn.astro';
 import PointUp from '../components/PointUp.astro';
@@ -31,9 +32,7 @@ const hasResume = existsSync(join(process.cwd(), 'public', experience.resumeFile
         ))}
       </ul>
     </div>
-    <a class="cue" href="#case-studies" aria-label="Scroll to case studies">
-      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </a>
+    <ScrollCue href="#case-studies" label="Scroll to case studies" />
   </section>
 
   <RotatingQuote {...rotatingLine} />
@@ -106,10 +105,6 @@ const hasResume = existsSync(join(process.cwd(), 'public', experience.resumeFile
   .pillars h2 { font-size: clamp(14px, min(1.25 * var(--vw), 2.1svh), 19px); font-weight: 600; text-transform: uppercase; letter-spacing: 0.16em; line-height: 1.3; margin-bottom: 12px; }
   .pillars p { color: var(--muted); font-size: clamp(15px, min(1.25 * var(--vw), 2.2svh), 18px); line-height: 1.55; max-width: 34ch; margin: 0; }
   @media (orientation: landscape) and (max-height: 500px) { .pillars p { max-width: none; } }
-  .cue { align-self: center; display: grid; place-items: center; width: 48px; height: 48px; margin: clamp(8px, 2svh, 24px) 0 clamp(4px, 1.5svh, 16px); flex: none; color: var(--muted); transition: opacity 0.3s; }
-  .cue svg { animation: bob 2s ease-in-out infinite; }
-  .cue.gone { opacity: 0; pointer-events: none; }
-  @keyframes bob { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(5px); } }
   .section-title { font-size: clamp(44px, 5.4 * var(--vw), 88px); font-weight: 400; letter-spacing: -0.03em; margin-bottom: clamp(40px, 6 * var(--vw), 96px); }
   /* Hiring note */
   .hiring { border-top: 1px solid var(--rule); }
@@ -127,15 +122,3 @@ const hasResume = existsSync(join(process.cwd(), 'public', experience.resumeFile
   .edu-title { font-size: clamp(14px, 1.25 * var(--vw), 19px); font-weight: 600; text-transform: uppercase; letter-spacing: 0.16em; margin: clamp(40px, 5 * var(--vw), 72px) 0 clamp(12px, 1.4 * var(--vw), 20px); }
   .resume { margin: clamp(40px, 5 * var(--vw), 72px) 0 0; text-align: center; }
 </style>
-
-<script>
-  // Fade the scroll cue once the visitor scrolls past 100px; bring it back at the top
-  {
-    const cue = document.querySelector('.cue');
-    if (cue) {
-      const update = () => cue.classList.toggle('gone', window.scrollY > 100);
-      addEventListener('scroll', update, { passive: true });
-      update();
-    }
-  }
-</script>

@@ -1,6 +1,7 @@
 ---
-// The bouncing arrow at the bottom of a full-window hero, like the homepage's.
-// It fades once the visitor has scrolled it up the screen.
+// The bouncing arrow at the bottom of a full-window hero, on the homepage and the case studies.
+// It fades after 100px of scrolling, and comes back at the top.
+// Where the hero is taller than the window, the 100px starts once the arrow is in view.
 interface Props { href: string; label: string }
 const { href, label } = Astro.props;
 ---
@@ -18,7 +19,10 @@ const { href, label } = Astro.props;
 
 <script>
   document.querySelectorAll('.scroll-cue').forEach((cue) => {
-    const update = () => cue.classList.toggle('gone', cue.getBoundingClientRect().top < innerHeight * 0.55);
+    const update = () => {
+      const start = Math.max(0, cue.getBoundingClientRect().bottom + scrollY - innerHeight);
+      cue.classList.toggle('gone', scrollY > start + 100);
+    };
     addEventListener('scroll', update, { passive: true });
     update();
   });

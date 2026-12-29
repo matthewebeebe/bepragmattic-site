@@ -128,8 +128,7 @@ const facts = [
 
   /* Previous / next */
   /* When the story ends on a gray band, a hairline keeps the two apart */
-  :global(.cs.dark) + .next-prev .inner::before, :global(.cs.charcoal) + .next-prev .inner::before { content: ""; display: block; border-top: 1px solid var(--rule); margin-bottom: var(--band); }
-  :global(.cs.dark) + .next-prev, :global(.cs.charcoal) + .next-prev { padding-top: 0; }
+  :global(.cs.dark) + .next-prev, :global(.cs.charcoal) + .next-prev { border-top: 1px solid var(--rule); }
   /* Small screens: Previous and Next side by side, with the call to action under them. Wide: all three in a row. */
   .np { display: grid; gap: 48px 24px; align-items: start; text-align: center; grid-template-columns: 1fr 1fr; grid-template-areas: "prev next" "cta cta"; }
   .np-prev { grid-area: prev; } .np-next { grid-area: next; } .np .cta { grid-area: cta; }

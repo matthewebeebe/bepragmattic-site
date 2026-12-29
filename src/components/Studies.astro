@@ -2,7 +2,6 @@
 // The homepage case studies: two large cards with a paragraph, the rest small in a row.
 // Cards come in the order set in each case study file. Which two are large can change:
 //   ?top=webos,hiku      puts those two on top, for a link to send someone
-//   ?shuffle             (preview) picks two at random for this visit; the rest keep their order
 import Media from './Media.astro';
 import { href } from '../lib/site';
 interface Props { studies: any[] }
@@ -27,16 +26,12 @@ const { studies } = Astro.props;
 <script is:inline>
   // Runs before the cards are drawn, so nothing jumps
   (function () {
-    var list = document.getElementById('studies'), cards = [].slice.call(list.children), q = new URLSearchParams(location.search);
-    var ids = cards.map(function (c) { return c.dataset.id; }), top = (q.get('top') || '').toLowerCase().split(',').filter(function (x) { return ids.indexOf(x) > -1; }).slice(0, 2);
-    if (!top.length && q.has('shuffle')) {
-      // One pick per visit, so the page holds still when someone comes back from a case study
-      try { top = (sessionStorage.getItem('bp-top') || '').split(',').filter(function (x) { return ids.indexOf(x) > -1; }); } catch (e) {}
-      if (top.length < 2) {
-        top = ids.slice().map(function (x) { return [Math.random(), x]; }).sort(function (a, b) { return a[0] - b[0]; }).slice(0, 2).map(function (x) { return x[1]; });
-        try { sessionStorage.setItem('bp-top', top.join(',')); } catch (e) {}
-      }
-    }
+    var list = document.getElementById('studies'), cards = [].slice.call(list.children);
+    var ids = cards.map(function (c) { return c.dataset.id; });
+    var pick = function (v) { return (v || '').toLowerCase().split(',').map(function (x) { return x.trim(); }).filter(function (x, i, a) { return ids.indexOf(x) > -1 && a.indexOf(x) === i; }).slice(0, 2); };
+    var top = pick(new URLSearchParams(location.search).get('top'));
+    // Remembered for the visit, so the same two lead when someone comes back from a case study
+    try { if (top.length) sessionStorage.setItem('bp-top', top.join(',')); else top = pick(sessionStorage.getItem('bp-top')); } catch (e) {}
     top.reverse().forEach(function (id) { list.insertBefore(cards[ids.indexOf(id)], list.firstChild); });
   })();
 </script>

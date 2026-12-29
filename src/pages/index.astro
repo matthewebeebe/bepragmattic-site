@@ -6,7 +6,6 @@ import { href, contact, preview } from '../lib/site';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { hero, rotatingLine, hiring, experience } from '../data/home';
-import OrderSwitch from '../components/OrderSwitch.astro';
 import Studies from '../components/Studies.astro';
 import RotatingQuote from '../components/RotatingQuote.astro';
 import WalkOn from '../components/WalkOn.astro';
@@ -87,7 +86,6 @@ const hasResume = existsSync(join(process.cwd(), 'public', experience.resumeFile
     </div>
   </section>
 
-  <OrderSwitch />
 </Base>
 
 <style>

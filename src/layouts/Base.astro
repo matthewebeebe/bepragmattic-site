@@ -51,7 +51,7 @@ const shareImage = new URL('/images/share.jpg', Astro.site).href;
       <nav id="site-nav" class="links" aria-label="Main">
         <a class="quiet" href={href('') + '#case-studies'}>Case Studies</a>
         <a class="quiet" href={href('') + '#experience'}>Experience</a>
-        {hasResume && <a class="quiet" href={(preview ? './' : '/') + experience.resumeFile} download aria-label="Resume, download PDF">Resume <svg class="dl" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9.5M4 7.2 8 11.2l4-4M3 14.5h10"/></svg></a>}
+        {hasResume && <a class="quiet" href={(preview ? './' : '/') + experience.resumeFile} download aria-label="Resume, download PDF">Resume <svg class="dl" viewBox="0 0 16 14" aria-hidden="true"><path d="M8 1v8.6M3.2 5.2 8 10l4.8-4.8M1.5 13.2h13"/></svg></a>}
         <a class="quiet" href={contact.writing} target="_blank" rel="noopener">Writing ↗</a>
       </nav>
       <div class="actions">
@@ -92,7 +92,7 @@ const shareImage = new URL('/images/share.jpg', Astro.site).href;
 
 <style>
   /* download icon beside Resume: drawn at the weight of the ↗ next to it */
-  .dl { width: .8em; height: .8em; vertical-align: -.06em; fill: none; stroke: currentColor; stroke-width: 1.45; }
+  .dl { width: .96em; height: .84em; margin-left: .06em; vertical-align: -.03em; fill: none; stroke: currentColor; stroke-width: 1.35; overflow: visible; }
   .site-header { padding-block: 24px; position: relative; z-index: 10; }
   .bar { display: flex; align-items: center; gap: 16px 28px; }
   .name { font-size: 18px; margin-right: auto; }

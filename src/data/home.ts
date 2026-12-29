@@ -63,8 +63,8 @@ export const experience = {
     {
       years: '2016–present',
       org: 'Pragmattic Design Consulting',
-      role: 'Founder and Principal',
-      body: 'Strategic design partner to startup and SMB founders across brand strategy, product design, and copywriting. Clients include Numenor, Cohart, Compa, and Counterpace.',
+      role: 'Founder',
+      body: 'Strategic design partner to startup founders across brand strategy, product design, and copywriting. Clients include Numenor, Cohart, Compa, Counterpace, and Rootstock.',
     },
     {
       years: 'From 2027',
@@ -76,13 +76,13 @@ export const experience = {
       years: '2021–2026',
       org: 'California College of the Arts',
       role: 'Adjunct Faculty, MDes Interaction Design',
-      body: 'Built the Foundations studio around my Observations to Insights method, and an AI tool that walks students through it.',
+      body: 'Built the Foundations studio around my Observations to Insights method, and an AI tool that walks students through it. Graduates tell me they still use the method at work.',
     },
     {
       years: '2014–2016',
       org: 'hiku',
       role: 'Head of Product and Design',
-      body: 'Led product and design for the first connected kitchen device to market, a scan-and-speak grocery list.',
+      body: 'Led product and design for the first connected kitchen device to market, a scan-and-speak grocery list. Raised six-month retention from 39% to 62%.',
     },
     {
       years: '2012–2014',

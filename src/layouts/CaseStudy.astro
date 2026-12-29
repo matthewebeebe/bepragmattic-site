@@ -4,6 +4,7 @@
 // the story in between comes from the case study's own file.
 import Base from './Base.astro';
 import Media from '../components/Media.astro';
+import ScrollCue from '../components/ScrollCue.astro';
 import { href, contact } from '../lib/site';
 
 interface Neighbor { slug: string; title: string }
@@ -39,7 +40,7 @@ const facts = [
           <h1>{data.title}</h1>
           <p class="tagline">{data.tagline}</p>
         </div>
-        <div class="media">
+        <div class="media" style={`--r:${hero.ratio ?? '16 / 10'};--m:${hero.maxWidth ?? '830px'}`}>
           <Media demo={previewUrl?.href} video={hero.video} image={hero.image} alt={hero.alt} poster={hero.poster}
                  ratio={hero.ratio} maxWidth={hero.maxWidth} title={`${data.title} demo`} />
           {fullUrl && (
@@ -55,8 +56,10 @@ const facts = [
           {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
         </dl>
       </div>
+      <ScrollCue href="#story" label="Scroll to the story" />
     </section>
 
+    <div id="story"></div>
     <slot />
 
     <nav class="band dark next-prev" aria-label="More case studies">
@@ -75,7 +78,10 @@ const facts = [
 </Base>
 
 <style>
-  .hero { padding-top: clamp(24px, 4 * var(--vw), 56px); }
+  /* The hero fills the window below the header, with a scroll cue at the bottom */
+  .hero { min-height: calc(100svh - 96px); display: flex; flex-direction: column; padding-block: clamp(16px, 3svh, 48px) 0; }
+  .hero > .inner { flex: 1; align-content: center; }
+  #story { scroll-margin-top: -24px; }
   h1 { font-size: clamp(48px, 7 * var(--vw), 84px); letter-spacing: -0.025em; line-height: 1; }
   .tagline { font-style: italic; font-size: clamp(20px, 2.2 * var(--vw), 27px); line-height: 1.3; margin-top: 0.7em; max-width: 26ch; }
 
@@ -91,29 +97,37 @@ const facts = [
   dt { text-transform: uppercase; letter-spacing: 0.14em; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
   dd { margin: 0; font-size: 17px; line-height: 1.45; }
 
-  /* Hero layout "stacked": title and tagline side by side, demo below, then facts */
-  .stacked .inner { display: grid; gap: clamp(32px, 5 * var(--vw), 56px); }
-  .stacked .media { order: 2; }
-  .stacked .facts { order: 3; max-width: 860px; margin-inline: auto; width: 100%; }
+  /* Small screens: everything in one column */
+  .hero > .inner { display: grid; gap: 40px; }
+
+  /* "side", and "stacked" when the window is short: words and facts on the left, demo on the right */
   @media (min-width: 900px) and (min-height: 501px) {
+    .hero > .inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'intro media' 'facts media'; column-gap: clamp(48px, 7 * var(--vw), 120px); row-gap: clamp(28px, 5svh, 48px); }
+    .intro { grid-area: intro; align-self: end; }
+    .media { grid-area: media; align-self: center; }
+    .facts { grid-area: facts; align-self: start; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .stacked > .inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); column-gap: clamp(40px, 5 * var(--vw), 72px); }
+    .stacked .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 28px; }
+    /* demos shrink to fit the window's height */
+    .media { --fit: calc((100svh - 284px) * (var(--r))); }
+    .media :global(.demo), .media :global(.loop), .media :global(.img), .try { max-width: min(var(--m), var(--fit)) !important; }
+  }
+  /* "stacked" when the window is tall enough: title and tagline side by side, demo below, then facts */
+  @media (min-width: 900px) and (min-height: 1120px) {
+    .stacked > .inner { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'intro' 'media' 'facts'; row-gap: 56px; }
     .stacked .intro { display: grid; grid-template-columns: 1fr 1.25fr; gap: 48px; align-items: start; }
     .stacked .tagline { margin-top: 0.4em; max-width: none; }
-    .stacked .facts { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: none; }
-  }
-
-  /* Hero layout "side": words and facts on the left, demo on the right */
-  .side .inner { display: grid; gap: 40px; }
-  @media (min-width: 900px) and (min-height: 501px) {
-    .side .inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'intro media' 'facts media'; column-gap: clamp(48px, 7 * var(--vw), 120px); row-gap: 48px; align-items: start; }
-    .side .intro { grid-area: intro; align-self: end; }
-    .side .media { grid-area: media; align-self: center; }
-    .side .facts { grid-area: facts; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .stacked .facts { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px 32px; }
+    .stacked .media { --fit: calc((100svh - 560px) * (var(--r))); }
   }
   @media (max-width: 899px), (orientation: landscape) and (max-height: 500px) {
     .side .media { max-width: 520px; margin-inline: auto; width: 100%; }
   }
 
   /* Previous / next */
+  /* When the story ends on a gray band, a hairline keeps the two apart */
+  :global(.cs.dark) + .next-prev .inner::before, :global(.cs.charcoal) + .next-prev .inner::before { content: ""; display: block; border-top: 1px solid var(--rule); margin-bottom: var(--band); }
+  :global(.cs.dark) + .next-prev, :global(.cs.charcoal) + .next-prev { padding-top: 0; }
   /* Small screens: Previous and Next side by side, with the call to action under them. Wide: all three in a row. */
   .np { display: grid; gap: 48px 24px; align-items: start; text-align: center; grid-template-columns: 1fr 1fr; grid-template-areas: "prev next" "cta cta"; }
   .np-prev { grid-area: prev; } .np-next { grid-area: next; } .np .cta { grid-area: cta; }

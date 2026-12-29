@@ -1,0 +1,25 @@
+---
+// The bouncing arrow at the bottom of a full-window hero, like the homepage's.
+// It fades once the visitor has scrolled it up the screen.
+interface Props { href: string; label: string }
+const { href, label } = Astro.props;
+---
+<a class="cue scroll-cue" href={href} aria-label={label}>
+  <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</a>
+
+<style>
+  .cue { align-self: center; display: grid; place-items: center; width: 48px; height: 48px; margin: clamp(8px, 2svh, 24px) auto clamp(4px, 1.5svh, 16px); flex: none; color: var(--muted); transition: opacity 0.3s; }
+  .cue svg { animation: bob 2s ease-in-out infinite; }
+  .cue.gone { opacity: 0; pointer-events: none; }
+  @keyframes bob { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(5px); } }
+  @media (prefers-reduced-motion: reduce) { .cue svg { animation: none; } }
+</style>
+
+<script>
+  document.querySelectorAll('.scroll-cue').forEach((cue) => {
+    const update = () => cue.classList.toggle('gone', cue.getBoundingClientRect().top < innerHeight * 0.55);
+    addEventListener('scroll', update, { passive: true });
+    update();
+  });
+</script>

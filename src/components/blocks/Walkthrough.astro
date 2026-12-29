@@ -69,9 +69,9 @@ const data = steps.map(({ sub, more, src, hold = 2000 }) => ({ sub: !!sub, more:
 
 <style>
   .walk {
-    --mute: #aba89f; --red: #e02d1b; --pen: #ff5c48;
+    --mute: #b9b6ad; --red: #e02d1b; --pen: #ff8f7f;
     display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px clamp(28px, 3.4 * var(--vw), 44px);
-    padding: clamp(24px, 3.2 * var(--vw), 44px); border-radius: 8px; background: var(--charcoal); color: var(--on-dark);
+    padding: clamp(24px, 3.2 * var(--vw), 44px); border-radius: 8px; background: var(--band-gray); color: var(--on-dark);
   }
   .walk .head { grid-column: 1 / -1; font-size: clamp(24px, 2.4 * var(--vw), 30px); font-weight: 400; line-height: 1.15; letter-spacing: -0.01em; margin: 0 0 6px; }
 
@@ -83,7 +83,7 @@ const data = steps.map(({ sub, more, src, hold = 2000 }) => ({ sub: !!sub, more:
   .box { fill: none; stroke: var(--red); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
   .on .box { stroke-dashoffset: 0; transition: stroke-dashoffset 0.6s ease-out; }
   .veil { fill: #45443f; fill-opacity: 0.93; fill-rule: evenodd; }
-  .chip { position: absolute; right: 10px; bottom: 10px; padding: 4px 12px; border-radius: 99px; background: var(--charcoal); font-size: 13px; opacity: 0; transition: opacity 0.2s; }
+  .chip { position: absolute; right: 10px; bottom: 10px; padding: 4px 12px; border-radius: 99px; background: var(--band-gray); font-size: 13px; opacity: 0; transition: opacity 0.2s; }
   .paused .chip { opacity: 1; }
   .stand-in { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; color: var(--ink); font-size: 13px; }
 

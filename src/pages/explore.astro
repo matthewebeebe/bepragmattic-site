@@ -1,0 +1,149 @@
+---
+// Exploration only (not linked, not on main): shorter ways to show the case studies on the homepage.
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/site';
+const studies = (await getCollection('case-studies', (e) => !e.data.draft)).sort((a, b) => a.data.order - b.data.order);
+const S = studies.map(({ id, data }) => ({ id, url: href(id), title: data.title, tag: data.cardTagline ?? data.tagline, year: data.year, role: data.role, meta: `${data.year} | ${data.role}`, t: data.teaser ?? data.hero }));
+const tabs = [['grid', 'Grid'], ['index', 'Index'], ['featured', '2 + 4'], ['carousel', 'Carousel']];
+---
+<Base title="Case study layouts (exploration)">
+  <meta name="robots" content="noindex" slot="head" />
+  <div class="switch" role="tablist" aria-label="Layouts">
+    {tabs.map(([k, l], i) => <button type="button" role="tab" data-tab={k} aria-selected={String(i === 0)}>{l}</button>)}
+  </div>
+  {tabs.map(([k]) => (
+    <template data-for={k}>
+      <section class:list={['band', 'light', 'x', k]}>
+        <div class="inner">
+          <div class="top">
+            <h2 class="section-title">Case Studies</h2>
+            {k === 'carousel' && <div class="nav"><span class="count">1 / {S.length}</span><button type="button" class="arr" data-d="-1" aria-label="Previous">←</button><button type="button" class="arr" data-d="1" aria-label="Next">→</button></div>}
+          </div>
+          <ul class="list">
+            {S.map((s, i) => (
+              <li class:list={['card', { on: i === 0 }]}>
+                <a class="tile" href={s.url} tabindex="-1" aria-hidden="true">
+                  {s.t.demo ? <iframe class="hx" src={s.t.demo} title={`${s.title} demo`} style={`aspect-ratio:${s.t.ratio}`}></iframe>
+                    : <video src={s.t.video} poster={s.t.poster} muted loop playsinline autoplay></video>}
+                </a>
+                <div class="words">
+                  <h3><a href={s.url}>{s.title}</a></h3>
+                  <div class="more"><p class="tag">{s.tag}</p><p class="meta">{s.meta}</p></div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    </template>
+  ))}
+  <div id="mount"></div>
+</Base>
+
+<script>
+  const mount = document.getElementById('mount')!;
+  let stop = () => {};
+  function show(k: string) {
+    stop(); stop = () => {};
+    document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String((b as HTMLElement).dataset.tab === k)));
+    mount.replaceChildren((document.querySelector(`template[data-for="${k}"]`) as HTMLTemplateElement).content.cloneNode(true));
+    mount.querySelectorAll('video').forEach((v) => { v.muted = true; v.play().catch(() => {}); });
+    mount.querySelectorAll('iframe').forEach((f) => f.addEventListener('load', () => f.contentWindow?.postMessage({ type: 'hx-host' }, '*')));
+    history.replaceState(null, '', '#' + k);
+    const cards = [...mount.querySelectorAll<HTMLElement>('.card')];
+    if (k === 'index') {
+      let i = 0, hold = false;
+      const wide = matchMedia('(min-width: 900px)');
+      const set = (n: number) => { i = n; cards.forEach((c, j) => c.classList.toggle('on', j === n)); };
+      cards.forEach((c, j) => {
+        c.querySelector('.words')!.addEventListener('mouseenter', () => { if (wide.matches) set(j); });
+        c.addEventListener('focusin', () => set(j));
+        // Phones: the first tap opens the item, the next one follows the link
+        c.querySelector('h3 a')!.addEventListener('click', (e) => { if (!wide.matches && i !== j) { e.preventDefault(); set(j); } });
+      });
+      const list = mount.querySelector('.list')!;
+      list.addEventListener('mouseenter', () => (hold = true)); list.addEventListener('mouseleave', () => (hold = false));
+      const t = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : window.setInterval(() => { if (!hold && wide.matches && !document.hidden) set((i + 1) % cards.length); }, 5000);
+      stop = () => clearInterval(t);
+    }
+    if (k === 'carousel') {
+      const list = mount.querySelector<HTMLElement>('.list')!, count = mount.querySelector('.count')!;
+      const at = () => { const w = cards[1].offsetLeft - cards[0].offsetLeft; return list.scrollLeft + list.clientWidth >= list.scrollWidth - 4 ? cards.length - 1 : Math.round(list.scrollLeft / w); };
+      const upd = () => { count.textContent = `${at() + 1} / ${cards.length}`; };
+      list.addEventListener('scroll', upd, { passive: true });
+      mount.querySelectorAll<HTMLElement>('.arr').forEach((b) => b.addEventListener('click', () => list.scrollTo({ left: cards[Math.max(0, Math.min(cards.length - 1, at() + Number(b.dataset.d)))].offsetLeft - cards[0].offsetLeft, behavior: 'smooth' })));
+    }
+  }
+  document.querySelectorAll<HTMLElement>('[data-tab]').forEach((b) => b.addEventListener('click', () => show(b.dataset.tab!)));
+  const first = location.hash.slice(1);
+  show(['grid', 'index', 'featured', 'carousel'].includes(first) ? first : 'grid');
+</script>
+
+<style is:global>
+  .switch { position: fixed; z-index: 50; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 5px; border-radius: 99px; background: var(--ink); box-shadow: 0 8px 30px rgba(0,0,0,.25); }
+  .switch button { font: 500 15px var(--font); white-space: nowrap; color: var(--on-dark); background: none; border: 0; border-radius: 99px; padding: 9px 16px; cursor: pointer; }
+  .switch button[aria-selected='true'] { background: var(--on-dark); color: var(--ink); }
+  .x { padding-top: clamp(24px, 4 * var(--vw), 56px); }
+  .x .top { display: flex; align-items: end; justify-content: space-between; margin-bottom: clamp(28px, 3.6 * var(--vw), 56px); }
+  .x .section-title { font-size: clamp(40px, 4.6 * var(--vw), 72px); font-weight: 400; letter-spacing: -0.03em; margin: 0; }
+  .x .list { list-style: none; margin: 0; padding: 0; }
+  /* every tile is 3:2; taller demos run off the bottom edge like a window */
+  .x .tile { display: block; position: relative; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 6px; }
+  .x .tile iframe, .x .tile video { display: block; width: 100%; border: 0; }
+  .x .tile iframe { pointer-events: none; }
+  .x .tile video { height: 100%; object-fit: cover; }
+  .x h3 { font-weight: 400; letter-spacing: -0.02em; line-height: 1.1; font-size: clamp(28px, 2.5 * var(--vw), 38px); }
+  .x h3 a { text-decoration-thickness: max(1px, 0.025em); text-underline-offset: 0.14em; }
+  .x .tag { font-style: italic; font-size: clamp(17px, 1.35 * var(--vw), 20px); line-height: 1.4; margin: .55em 0 .5em; text-wrap: pretty; }
+  .x .meta { color: var(--muted); font-size: 16px; margin: 0; }
+  .x .card:hover h3 a { text-decoration-thickness: max(2px, 0.05em); }
+
+  .grid .list { display: grid; gap: clamp(40px, 4.4 * var(--vw), 68px) clamp(28px, 3.6 * var(--vw), 56px); }
+  .grid .words, .featured .words, .carousel .words { margin-top: 20px; }
+  @media (min-width: 760px) { .grid .list { grid-template-columns: 1fr 1fr; } }
+
+  .featured .list { display: grid; grid-template-columns: 1fr 1fr; gap: 36px 20px; }
+  .featured .card:nth-child(-n+2) { grid-column: 1 / -1; }
+  .featured .card:nth-child(n+3) h3 { font-size: 23px; }
+  .featured .card:nth-child(n+3) .tag { font-size: 16px; }
+  .featured .card:nth-child(n+3) .meta { font-size: 14px; }
+  .featured .card:nth-child(n+3) .words { margin-top: 14px; }
+  @media (min-width: 900px) {
+    .featured .list { grid-template-columns: repeat(4, 1fr); gap: 56px clamp(20px, 2.4 * var(--vw), 36px); }
+    .featured .card:nth-child(-n+2) { grid-column: span 2; }
+  }
+
+  .carousel { overflow: clip; }
+  .carousel .list { display: flex; gap: clamp(20px, 2.6 * var(--vw), 40px); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-right: calc(-1 * max(var(--gutter), (100vw - var(--wide)) / 2)); }
+  .carousel .list::-webkit-scrollbar { display: none; }
+  .carousel .card { flex: 0 0 min(82vw, 800px, calc((100svh - 390px) * 1.5)); scroll-snap-align: start; }
+  @media (max-width: 759px) { .carousel .card { flex-basis: 84vw; } }
+  .carousel .nav { display: flex; align-items: center; gap: 10px; }
+  @media (max-width: 759px) { .carousel .arr { display: none; } }
+  .carousel .count { white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 8px; }
+  .carousel .arr { width: 48px; height: 48px; border-radius: 50%; border: 1px solid currentColor; background: none; color: inherit; font-size: 20px; cursor: pointer; }
+  .carousel .arr:hover { background: var(--ink); color: var(--paper); }
+
+  .index .card { border-top: 1px solid var(--rule); padding: 16px 0; }
+  .index .more { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .4s ease, opacity .3s ease; }
+  .index .more { overflow: hidden; max-height: 0; transition: max-height .45s ease, opacity .3s ease; }
+  .index .on .more { max-height: 220px; opacity: 1; }
+  @media (min-width: 900px) {
+    .index .list { position: relative; --stage: 58%; min-height: calc(min(var(--wide), 100vw - 2 * var(--gutter)) * .58 / 1.5); }
+    .index .words { width: calc(100% - var(--stage) - clamp(32px, 4 * var(--vw), 64px)); }
+    .index .card { border: 0; padding: 0; }
+    .index .words { border-top: 1px solid var(--rule); padding: 13px 0; }
+    .index h3 { color: var(--muted); transition: color .2s; }
+    .index .on h3 { color: var(--ink); }
+    .index h3 a { text-decoration-color: transparent; }
+    .index .on h3 a { text-decoration-color: currentColor; }
+    .index .tile { position: absolute; top: 0; right: 0; width: var(--stage); opacity: 0; pointer-events: none; transition: opacity .45s ease; }
+    .index .on .tile { opacity: 1; pointer-events: auto; }
+  }
+  @media (max-width: 899px) {
+    .index .card { display: flex; flex-direction: column-reverse; }
+    .index .tile { display: none; margin-top: 14px; }
+    .index .on .tile { display: block; }
+  }
+</style>

@@ -25,9 +25,6 @@
   /* the project room */
   /* Sized and placed so the laptop's screen in the photo sits exactly behind the browser window */
   #room{position:absolute;left:-1711.1px;top:-970.6px;width:4707.8px;height:2649.5px;max-width:none}
-  #lede{position:absolute;left:0;right:0;top:0;height:208px;padding:44px 48px 0;z-index:24;color:#111;background:linear-gradient(rgba(247,238,228,.8) 62%,rgba(247,238,228,0));transition:opacity .6s}
-  #lede b{display:block;font-size:56px;line-height:62px;font-weight:600;letter-spacing:-.033em;margin-left:-.5px}
-  #lede small{display:block;margin-top:6px;font-size:26px;line-height:34px;font-weight:500;letter-spacing:-.012em}
 
   /* captions: a small note beside the action */
   #tell{position:absolute;z-index:25;text-wrap:balance;width:max-content;max-width:344px;padding:13px 18px;background:#566074;color:#fff;font-size:20px;line-height:27px;font-weight:500;letter-spacing:-.006em;box-shadow:0 8px 22px rgba(50,60,80,.18);transition:opacity .25s,transform .35s cubic-bezier(.2,.9,.3,1.2)}
@@ -43,9 +40,6 @@
   #pname{width:fit-content}
   .narrow #tell,.narrow #tell.free{left:0!important;top:auto!important;bottom:0;width:100%;max-width:none;min-height:200px;display:flex;align-items:center;padding:20px 48px;font-size:50px;line-height:64px;box-shadow:none}
   .narrow #tell:before{display:none}
-  .narrow #lede{height:424px;padding:60px 60px 0}
-  .narrow #lede b{font-size:92px;line-height:102px;margin-left:0}
-  .narrow #lede small{max-width:1120px;margin-top:16px;font-size:52px;line-height:66px}
 
   /* chapters */
   #bar{display:flex;align-items:flex-start;gap:12px;margin-top:8px;padding:8px 14px 6px 8px;border-radius:12px;background:#fff;font:500 12px/16px Inter,system-ui,sans-serif;color:#6b7280;-webkit-font-smoothing:antialiased}
@@ -107,9 +101,14 @@
   .card{border:1px solid #e5e5e5;border-radius:14px;padding:40px 24px;box-shadow:0 1px 3px rgba(0,0,0,.08);display:grid;gap:12px;background:#fff}
   .card h3{display:flex;align-items:center;justify-content:space-between;font-weight:500;padding:4px}
   .card h3 svg{color:#737373}
-  .new{min-height:202px;border-style:dashed;place-items:center;color:#737373;font-weight:500;transition:border-color .2s}
-  .new.hov{border-color:#a3a3a3}
-  .new div{display:flex;align-items:center;gap:8px}
+  .card{grid-template-columns:minmax(0,1fr)}
+  .card h3 span{display:flex;align-items:center;gap:8px}
+  .card h3 .grip{color:#d4d4d4}
+  .card h3 svg.hov{color:#0a0a0a}
+  .new{border-style:dashed}
+  .new h3{color:#737373}
+  .row{display:flex;color:#737373}
+  .row span{display:flex;align-items:center;height:34px;padding:0 12px;border:1px dashed #e5e5e5;border-radius:8px}
 
   /* coloured boxes, as in the app */
   .b{padding:8px 12px;border-radius:8px;border:1px solid;overflow-wrap:break-word}
@@ -201,7 +200,6 @@
   <div id="ring"></div>
   <div id="cur"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 2.5v17.2l4.6-4.4 3 6.6 3-1.4-3-6.4h6.4z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
   </div>
-  <p id="lede" class="off"><span><b>Observations to Insights</b><small>Turning raw design research data into actionable strategies</small></span></p>
   <div id="tell" class="off"></div>
 </div></div>
 <div id="bar" role="group" aria-label="Chapters"><div id="ctl"><button id="prev" type="button" aria-label="Previous step" title="Previous step (←)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button id="pp" type="button"></button><button id="next" type="button" aria-label="Next step" title="Next step (→)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div><div id="chaps"></div><p id="here"></p></div>
@@ -209,14 +207,14 @@
 <script>
 {
   /* ---------- words: change the story here ---------- */
-  const OBS = "One parent said they don't trust that their athlete is doing PT when the athlete insists that they are.";
+  const OBS = "One parent said they don’t trust that their athlete is doing PT when the athlete insists that they are.";
   const WEAK = 'They need a tracking app.';
   const GOOD = 'The parent wants to help, but checking up turns into nagging, and the athlete pulls away.';
   // AI answers below are real ones from the app
-  const NOTE = "There's a useful hunch here that the parent can't see what's actually happening. You could try describing what that doubt costs the parent or athlete, leaving the fix for later.";
-  const ALL2 = "Looks great! You've shown a parent's good intention going wrong, and why it matters: the athlete pulls away. It goes thoughtfully beyond the trust issue you observed, without jumping to a fix.";
+  const NOTE = "There’s a useful hunch here that the parent can’t see what’s actually happening. You could try describing what that doubt costs the parent or athlete, leaving the fix for later.";
+  const ALL2 = "Looks great! You’ve shown a parent’s good intention going wrong, and why it matters: the athlete pulls away. It goes thoughtfully beyond the trust issue you observed, without jumping to a fix.";
   const CRITERIA = ['The parent should be able to get a sense of how PT is going without having to keep asking the athlete.', 'The athlete should feel in charge of their own recovery, including how and when the parent is involved.', 'The parent needs to be able to offer help in ways the athlete welcomes rather than hears as nagging.'];
-  const STRATS = [["How might we let the parent's interest in PT feel like support to the athlete instead of nagging?", 'confront'], ['How might we let PT progress show itself so the parent never needs to ask?', 'avoid'], ["How might we help the parent feel close and useful even when they don't know how PT is going?", 'minimize']];
+  const STRATS = [["How might we let the parent’s interest in PT feel like support to the athlete instead of nagging?", 'confront'], ['How might we let PT progress show itself so the parent never needs to ask?', 'avoid'], ["How might we help the parent feel close and useful even when they don’t know how PT is going?", 'minimize']];
   const TITLES = ['Progress Without Prying', 'Proof Without Nagging'];
   // The first project is the one that gets opened
   const PROJECTS = [
@@ -228,10 +226,10 @@
     ['Learning to cook at 60', 'Support people who are cooking for themselves for the first time in decades.', '11/6/2026'],
   ];
   const CARDS = [
-    ['Coaches in Your Corner', 'Some, but not all coaches see the value of PT for their young (particularly female) athletes.', 'Some coaches already see the value of PT, giving their athletes an influential source of encouragement that could help PT feel like a normal part of being on a team.', "The solution should encourage all coaches to support the athlete's PT and involve them in the process", 'How might we help the enthusiasm of coaches who already value PT spread naturally to other coaches?', 1],
+    ['Coaches in Your Corner', 'Some, but not all coaches see the value of PT for their young (particularly female) athletes.', 'Some coaches already see the value of PT, giving their athletes an influential source of encouragement that could help PT feel like a normal part of being on a team.', "The solution should encourage all coaches to support the athlete’s PT and involve them in the process", 'How might we help the enthusiasm of coaches who already value PT spread naturally to other coaches?', 1],
     ['Benched and Forgotten', 'An injured player sat at the far end of the bench during practice and scrolled on their phone.', 'Injured athletes can lose their place on the team just when they need their teammates most.', 'The athlete should feel like part of the team while they recover.', 'How might we give injured athletes a role their teammates count on?'],
     ['Is This Working?', 'An athlete said they stopped doing their exercises after two weeks because nothing felt different.', 'When progress is too slow to feel, athletes lose hope and give up on exercises that are helping them.', 'The solution should make small signs of progress easier to notice.', 'How might we make slow healing feel like winning?'],
-    ['Lost by Dinnertime', "A parent filmed the physical therapist showing an exercise because they knew they wouldn't remember it at home.", 'Families leave the clinic feeling sure, then worry at home that they are doing the exercises wrong and making things worse.', 'The family should feel as sure at home as they did in the clinic.', "How might we bring the therapist's reassurance into the living room?"],
+    ['Lost by Dinnertime', "A parent filmed the physical therapist showing an exercise because they knew they wouldn’t remember it at home.", 'Families leave the clinic feeling sure, then worry at home that they are doing the exercises wrong and making things worse.', 'The family should feel as sure at home as they did in the clinic.', "How might we bring the therapist’s reassurance into the living room?"],
     ['One More Rep', 'Two siblings turned a balance exercise into a contest to see who would wobble first.', 'When PT becomes play, athletes keep going because they want to, and nobody has to remind them.', 'PT should feel like something athletes choose to do with other people.', 'How might we turn PT into something friends ask to join?'],
   ];
 
@@ -323,7 +321,7 @@
   // The laptop in the room. close goes from 0, further away, to 1
   function roomView(close, ms, ease) {
     const z = (narrow ? .54 : .34) + close * .07;
-    shoot(640 - 640 * z, (narrow ? 770 : 440) - 525 * z, z, ms, ease);
+    shoot(640 - 640 * z, (narrow ? 690 : 405) - 470 * z, z, ms, ease);
   }
   function look(e, z = 1.9, dy = 0) {
     const W = 1280, H = stage.clientHeight - (narrow ? 200 : 0), r = rect(e);
@@ -354,7 +352,6 @@
     await read(hold);
   }
 
-  const lede = () => $('lede').classList.remove('off');
   async function type(e, text, ms) { for (let i = 2; i <= text.length + 1; i += 2) { e.innerHTML = text.slice(0, i) + CARET; await wait(ms * 2); } e.innerHTML = text + CARET; }
   function show(id) {
     for (const x of ['sProj', 'sBoard', 'sCard']) $(x).classList.toggle('off', x !== id);
@@ -369,29 +366,32 @@
   $('np').insertAdjacentHTML('afterbegin', ico('<path d="M5 12h14M12 5v14"/>', 16));
   $('pname').textContent = PROJECTS[0][0]; $('pctx').textContent = PROJECTS[0][1];
   $('projs').innerHTML = PROJECTS.map(([n, c, d]) => `<div class="proj"><h3>${n}</h3><p>${c}</p><small>Updated ${d}</small></div>`).join('');
-  $('board').innerHTML = `<div class="card new" id="new"><div>${ico('<path d="M5 12h14M12 5v14"/>')}New Insight</div></div>` + CARDS.map(([t, o, h, c, s, more]) => `<div class="card"><h3>${t}${ico('<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>', 16)}</h3>${box('blue', o)}${box('orange', h)}${box('green', c)}${more ? `<div class="stack">${box('purple', s)}</div>` : box('purple', s)}</div>`).join('');
+  const OPEN = ico('<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>', 16);
+  const COPY = ico('<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>');
+  const GRIP = `<svg class="grip" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">${[9, 15].map((x) => [6, 12, 18].map((y) => `<circle cx="${x}" cy="${y}" r="1.5"/>`).join('')).join('')}</svg>`;
+  $('board').innerHTML = `<div class="card new" id="new"><h3><span>${ico('<path d="M5 12h14M12 5v14"/>')}New Insight</span>${OPEN}</h3>${input('blue', 'What did you see or hear?')}</div>` + CARDS.map(([t, o, h, c, s, more]) => `<div class="card"><h3><span>${GRIP}${t}</span>${OPEN}</h3>${box('blue', o)}${box('orange', h)}${box('green', c)}${more ? `<div class="stack">${box('purple', s)}</div>` : box('purple', s)}${fbLink}<div class="row"><span>${COPY}</span></div></div>`).join('');
 
-  function reset(looping) {
+  function reset() {
     stage.classList.add('cut');
     $('title').textContent = '[add title]'; $('title').className = ''; $('chips').innerHTML = '';
     $('c1').innerHTML = '<h3 class="hb">Observation</h3>' + input('blue', 'What did you see?');
     $('c2').innerHTML = '<h3 class="ho">Harm or Opportunity</h3>' + input('orange', 'What harm or opportunity do you see?');
     $('c3').innerHTML = '<h3 class="hg">Solution Criteria</h3>' + input('green', 'The solution should...');
     $('c4').innerHTML = '<h3 class="hp">Strategies</h3>' + input('purple', 'How might we...?');
-    show('sProj'); roomView(0, 0); place(1040, 600, 0); $('tell').className = 'off'; $('lede').classList.toggle('off', !looping); stage.offsetWidth; stage.classList.toggle('cut', seeking);
+    show('sProj'); roomView(0, 0); place(1040, 600, 0); $('tell').className = 'off'; stage.offsetWidth; stage.classList.toggle('cut', seeking);
   }
   const suggest = (col, items) => pop(col, `<div class="sug">${items.map(([t, a]) => `<div>${t}${a ? ` <i>(${a})</i>` : ''}</div>`).join('')}<p>↻ more suggestions</p></div>`);
 
   /* ---------- the story ---------- */
-  async function run(looping = false) {
-    reset(looping);
+  async function run() {
+    reset();
     const [c1, c2, c3, c4] = ['c1', 'c2', 'c3', 'c4'].map($);
 
     // A laptop in the project room. The camera drifts in, then goes to the screen
-    roomView(1, 5000, 'linear');
-    await wait(500); lede(); await read(4200);
+    roomView(1, 3000, 'linear');
+    await wait(2600);
     chapter('Introduction');
-    $('lede').classList.add('off'); wide(2200, 'cubic-bezier(.6,0,.2,1)'); await wait(2900);
+    wide(2200, 'cubic-bezier(.6,0,.2,1)'); await wait(2900);
 
     // Projects
     const proj = $('projs').children[0];
@@ -406,7 +406,9 @@
     chapter('Insights');
     await hush();
     look($('new'), 1.5, 40); await wait(500);
-    await moveTo($('new'), 800); await click($('new'));
+    // The icon opens the card in the Insight screen
+    const open = $('new').querySelector('h3 > svg');
+    await moveTo(open, 800); await click(open);
     await hush();
     show('sCard');
 
@@ -507,12 +509,11 @@
     chapter('Insight');
     await hush();
     // Back out to the room
-    roomView(1, 2200, 'cubic-bezier(.6,0,.2,1)'); await wait(1700);
-    lede(); await read(4200);
+    roomView(1, 2200, 'cubic-bezier(.6,0,.2,1)'); await wait(3600);
     chapter('Wrap-up');
     show('sProj'); place(1040, 600, 1000); roomView(0, 1600, 'ease-in-out'); await wait(1650);
   }
-  async function tellStory() { at = 0; await run(); for (;;) { now = Math.max(0, now - at); at = 0; await run(true); } }
+  async function tellStory() { at = 0; await run(); for (;;) { now = Math.max(0, now - at); at = 0; await run(); } }
 
   /* ---------- play, pause and chapters ---------- */
   // The stop in view, if any, and the ones around it

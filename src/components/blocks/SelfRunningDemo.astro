@@ -1,0 +1,27 @@
+---
+// A demo page from public/ that plays by itself. The frame takes the demo's own height, bar included.
+//   src:   the page, e.g. "/demos/observations-to-insights.html"
+interface Props { src: string; title: string }
+const { src, title } = Astro.props;
+---
+<iframe class="srd" src={src} title={title} loading="lazy"></iframe>
+
+<script>
+  document.querySelectorAll<HTMLIFrameElement>('iframe.srd').forEach((f) => {
+    const watch = () => {
+      const d = f.contentDocument, parts = ['fit', 'bar'].map((id) => d?.getElementById(id));
+      if (!parts[0] || !parts[1] || f.dataset.sized) return;
+      f.dataset.sized = '1';
+      const size = () => { f.style.height = Math.ceil(parts[1]!.getBoundingClientRect().bottom - parts[0]!.getBoundingClientRect().top) + 'px'; };
+      const ro = new ResizeObserver(size);
+      parts.forEach((p) => ro.observe(p!));
+      size();
+    };
+    f.addEventListener('load', watch);
+    watch();
+  });
+</script>
+
+<style>
+  .srd { display: block; width: 100%; aspect-ratio: 1280 / 870; border: 0; background: transparent; }
+</style>

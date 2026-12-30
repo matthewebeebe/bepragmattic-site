@@ -1,0 +1,14 @@
+---
+// Holds the spot for media that isn't ready yet. Swap it for a Demo or LoopVideo before going live.
+interface Props { label: string; ratio?: string; maxWidth?: string }
+const { label, ratio = '16 / 10', maxWidth = '100%' } = Astro.props;
+---
+<div class="hold" style={`aspect-ratio:${ratio};max-width:${maxWidth}`}><span>{label}</span></div>
+
+<style>
+  .hold {
+    width: 100%; margin: 28px auto 0; display: grid; place-content: center; padding: 24px; text-align: center;
+    border: 1.5px dashed color-mix(in srgb, currentColor 45%, transparent); border-radius: 6px; font-size: 15px;
+  }
+  .hold span { opacity: 0.8; }
+</style>

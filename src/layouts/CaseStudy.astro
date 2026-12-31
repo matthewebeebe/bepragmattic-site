@@ -41,7 +41,7 @@ const facts = [
           <p class="tagline">{data.tagline}</p>
         </div>
         <div class="media" style={`--r:${hero.ratio ?? '16 / 10'};--m:${hero.maxWidth ?? '830px'}`}>
-          <Media demo={previewUrl?.href} video={hero.video} image={hero.image} alt={hero.alt} poster={hero.poster}
+          <Media demo={previewUrl?.href} page={hero.page} video={hero.video} image={hero.image} alt={hero.alt} poster={hero.poster}
                  ratio={hero.ratio} maxWidth={hero.maxWidth} title={`${data.title} demo`} />
           {fullUrl && (
             <p class="try" style={`max-width:${hero.maxWidth}`}>
@@ -112,7 +112,7 @@ const facts = [
     .stacked .tagline { font-size: clamp(19px, min(2.2 * var(--vw), 2.9svh), 27px); max-width: 30ch; }
     /* demos shrink to fit the window's height */
     .media { --fit: calc((100svh - 284px) * (var(--r))); }
-    .media :global(.demo), .media :global(.loop), .media :global(.img), .try { max-width: min(var(--m), var(--fit)) !important; }
+    .media :global(.demo), .media :global(.loop), .media :global(.img), .media :global(.srd), .try { max-width: min(var(--m), var(--fit)) !important; }
   }
   /* "stacked" when the window is tall enough: title and tagline side by side, demo below, then facts */
   @media (min-width: 900px) and (min-height: 1120px) {

@@ -2,11 +2,13 @@
 // One piece of media: a live demo, a looping video or an image.
 import Demo from './blocks/Demo.astro';
 import LoopVideo from './blocks/LoopVideo.astro';
+import SelfRunningDemo from './blocks/SelfRunningDemo.astro';
 import { preview } from '../lib/site';
-interface Props { demo?: string; video?: string; image?: string; alt?: string; poster?: string; ratio?: string; maxWidth?: string; title?: string }
-const { demo, video, image, alt = '', poster, ratio = '16 / 10', maxWidth = '830px', title = 'Demo' } = Astro.props;
+interface Props { demo?: string; page?: string; video?: string; image?: string; alt?: string; poster?: string; ratio?: string; maxWidth?: string; title?: string }
+const { demo, page, video, image, alt = '', poster, ratio = '16 / 10', maxWidth = '830px', title = 'Demo' } = Astro.props;
 ---
 {demo ? <Demo src={demo} ratio={ratio} maxWidth={maxWidth} title={title} />
+ : page ? <SelfRunningDemo src={page} title={title} maxWidth={maxWidth} eager />
  : video ? <LoopVideo src={video} poster={poster} ratio={ratio} maxWidth={maxWidth} />
  : image ? (
    <div class="img" style={`--ratio:${ratio};--max:${maxWidth}`}>

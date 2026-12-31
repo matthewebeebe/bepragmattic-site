@@ -17,9 +17,10 @@ const caseStudies = defineCollection({
     scope: z.string().optional(),
     outcome: z.string().optional(),
     summary: z.string(), // the short description on the homepage card
-    // What sits at the top: give ONE of demo (live demo URL), video (looping video URL) or image
+    // What sits at the top: give ONE of demo (live demo URL), page (a self-running demo in public/), video (looping video URL) or image
     hero: z.object({
       demo: z.string().optional(),
+      page: z.string().optional(),
       video: z.string().optional(),
       image: z.string().optional(),
       alt: z.string().optional(),

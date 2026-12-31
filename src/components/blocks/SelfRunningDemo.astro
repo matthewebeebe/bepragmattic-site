@@ -1,10 +1,10 @@
 ---
 // A demo page from public/ that plays by itself. The frame takes the demo's own height, bar included.
 //   src:   the page, e.g. "/demos/observations-to-insights.html"
-interface Props { src: string; title: string }
-const { src, title } = Astro.props;
+interface Props { src: string; title: string; maxWidth?: string; eager?: boolean }
+const { src, title, maxWidth = '100%', eager = false } = Astro.props;
 ---
-<iframe class="srd" src={src} title={title} loading="lazy"></iframe>
+<iframe class="srd" src={src} title={title} loading={eager ? 'eager' : 'lazy'} style={`max-width:${maxWidth}`}></iframe>
 
 <script>
   document.querySelectorAll<HTMLIFrameElement>('iframe.srd').forEach((f) => {
@@ -23,5 +23,5 @@ const { src, title } = Astro.props;
 </script>
 
 <style>
-  .srd { display: block; width: 100%; aspect-ratio: 1280 / 870; border: 0; background: transparent; }
+  .srd { display: block; width: 100%; margin-inline: auto; aspect-ratio: 1280 / 870; border: 0; background: transparent; }
 </style>

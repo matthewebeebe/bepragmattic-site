@@ -66,6 +66,14 @@
   .small #ctl{margin-left:-10px}
   .small #here{display:block;color:#171717}
 
+  /* In a narrow frame on a computer: the desktop picture, one slim row of controls and bigger captions */
+  .slim #bar{align-items:center;padding:4px 14px 4px 6px}
+  .slim .chap .name{display:none}
+  .slim #here{display:block;flex:none;width:86px;text-align:right;white-space:nowrap;color:#171717}
+  .slim #tell{max-width:318px;padding:14px 18px;font-size:25px;line-height:32px}
+  .slim #tell.free{max-width:900px;font-size:30px;line-height:40px}
+  .slim #tell.line{max-width:none}
+
   /* app header */
   .top{height:57px;display:flex;align-items:center;gap:16px;padding:0 16px;border-bottom:1px solid #f0f0f0;font-weight:500}
   .top .a{display:flex;align-items:center;gap:8px;color:#737373}
@@ -176,14 +184,17 @@
 
   let narrow = false, scaleBy = 1;
   function layout() {
-    narrow = fit.clientWidth < 640;
+    // On a page that's wide enough for a computer, never fall back to the phone version
+    let roomy = false; try { roomy = parent !== window && parent.innerWidth >= 900; } catch {}
+    narrow = !roomy && fit.clientWidth < 640;
     stage.classList.toggle('narrow', narrow);
     const h = narrow ? 1010 : 810;
     scaleBy = fit.clientWidth / 1280;
     stage.style.height = h + 'px';
     stage.style.transform = `scale(${scaleBy})`;
     fit.style.height = h * scaleBy + 'px';
-    document.body.classList.toggle('small', fit.clientWidth < 760);
+    document.body.classList.toggle('small', !roomy && fit.clientWidth < 760);
+    document.body.classList.toggle('slim', roomy && fit.clientWidth < 760);
   }
 
   /* ---------- clock ----------

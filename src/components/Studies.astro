@@ -42,6 +42,13 @@ const { studies } = Astro.props;
     arrows.hidden = max < 8;
     back.disabled = row.scrollLeft < 8;
     next.disabled = row.scrollLeft > max - 8;
+    // A card cut off by either edge fades out there; whole cards stay solid
+    const first = row.children[0] as HTMLElement, second = row.children[1] as HTMLElement | undefined;
+    if (!second) return;
+    const card = first.offsetWidth, step = second.offsetLeft - first.offsetLeft;
+    const showing = (w: number, fade: number) => (w > 2 && w < card - 2 ? Math.min(w, fade) : 0);
+    row.style.setProperty('--fade-l', showing(card - (row.scrollLeft % step), 90) + 'px');
+    row.style.setProperty('--fade-r', showing((row.scrollLeft + row.clientWidth) % step, 90) + 'px');
   };
   const measure = () => { row.style.scrollPaddingInline = getComputedStyle(row).paddingLeft; update(); };
   arrows.addEventListener('click', (e) => {
@@ -67,7 +74,7 @@ const { studies } = Astro.props;
   .top, .row { list-style: none; margin: 0; padding: 0; }
   .top { display: grid; gap: 40px 20px; }
   .more { position: relative; margin-top: 48px; }
-  /* The row runs to both edges of the window; its first card lines up with the page */
+  /* On small screens the row runs to both edges of the window; its first card lines up with the page */
   .row {
     --gap: 20px; --across: 1.45;
     display: flex; gap: var(--gap);
@@ -88,6 +95,11 @@ const { studies } = Astro.props;
     .more:has(.arrows:not([hidden])) { margin-top: clamp(28px, 3 * var(--vw), 44px); }
     .row { --gap: clamp(20px, 2.4 * var(--vw), 36px); --across: 4; }
     .row.long { --across: 4.3; }
+    /* Wide screens: the row stays inside the page column */
+    .row {
+      margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0;
+      mask-image: linear-gradient(to right, transparent, #000 var(--fade-l, 0px), #000 calc(100% - var(--fade-r, 0px)), transparent);
+    }
   }
   button { display: grid; place-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; transition: background-color 0.15s ease, opacity 0.15s ease; }
   button:hover:not(:disabled) { background: color-mix(in srgb, currentColor 10%, transparent); }

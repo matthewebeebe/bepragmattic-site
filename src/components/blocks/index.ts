@@ -12,5 +12,4 @@ export { default as Quote } from './Quote.astro';
 export { default as Video } from './Video.astro';
 export { default as LoopVideo } from './LoopVideo.astro';
 export { default as Walkthrough } from './Walkthrough.astro';
-export { default as Placeholder } from './Placeholder.astro';
 export { default as SelfRunningDemo } from './SelfRunningDemo.astro';

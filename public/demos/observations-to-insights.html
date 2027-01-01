@@ -414,7 +414,7 @@
 
     // Projects
     const proj = $('projs').children[0];
-    await tell('The dashboard shows all the active design research projects.', $('sProj').querySelector('h1'), 'right line', 3000, -17);
+    await tell('The dashboard shows all the active design research projects.', null, 'free low', 3000);
     chapter('Projects');
     await hush(); look(proj, 1.7, 40); await wait(700);
     await moveTo(proj, 800, .6, .8); await click(proj);

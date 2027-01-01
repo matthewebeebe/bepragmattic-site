@@ -67,7 +67,7 @@ export const experience = {
       body: 'Strategic design partner to startup founders across brand strategy, product design, and copywriting. Clients include Numenor, Cohart, Compa, Counterpace, and Rootstock.',
     },
     {
-      years: 'From 2027',
+      years: '2027–present',
       org: 'San José State University',
       role: 'Lecturer, MDes Experience Design',
       body: 'Leading DSGN 210, the graduate Experience Design studio.',
